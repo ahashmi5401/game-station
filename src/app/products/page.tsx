@@ -1,0 +1,201 @@
+"use client";
+
+import { useState, useMemo, Suspense, useEffect } from "react";
+import { products, CATEGORIES, PLATFORMS } from "@/lib/data/products";
+import ProductCard from "@/components/product/ProductCard";
+import { useSearchParams } from "next/navigation";
+
+const SORT_OPTIONS = [
+  { label: "Featured Gear", value: "featured" },
+  { label: "Price: Low to High", value: "price-asc" },
+  { label: "Price: High to Low", value: "price-desc" },
+  { label: "Rating: Top Rated", value: "rating" },
+];
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-[var(--color-platinum)] min-h-screen pt-[76px] flex items-center justify-center">
+          <p className="font-display text-xl font-bold uppercase text-[var(--color-slate)]">
+            Loading Game Station Catalog…
+          </p>
+        </div>
+      }
+    >
+      <ProductsContent />
+    </Suspense>
+  );
+}
+
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const categoryFromUrl = searchParams.get("category") || "All";
+  const platformFromUrl = searchParams.get("platform") || "All";
+
+  const [activeCategory, setActiveCategory] = useState(categoryFromUrl);
+  const [activePlatform, setActivePlatform] = useState(platformFromUrl);
+  const [sort, setSort] = useState("featured");
+  const [filterOpen, setFilterOpen] = useState(false);
+
+  useEffect(() => {
+    setActiveCategory(categoryFromUrl);
+  }, [categoryFromUrl]);
+
+  useEffect(() => {
+    setActivePlatform(platformFromUrl);
+  }, [platformFromUrl]);
+
+  const filtered = useMemo(() => {
+    let list = [...products];
+    if (activeCategory !== "All")
+      list = list.filter((p) => p.category === activeCategory);
+    if (activePlatform !== "All")
+      list = list.filter((p) => p.platform === activePlatform);
+
+    switch (sort) {
+      case "price-asc":
+        list.sort((a, b) => a.price - b.price);
+        break;
+      case "price-desc":
+        list.sort((a, b) => b.price - a.price);
+        break;
+      case "rating":
+        list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        break;
+      case "featured":
+        list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+        break;
+    }
+    return list;
+  }, [activeCategory, activePlatform, sort]);
+
+  return (
+    <div className="bg-[var(--color-platinum)] min-h-screen pt-[76px]">
+      {/* Page header */}
+      <div className="border-b border-[var(--color-titanium)]/20 bg-white w-full">
+        <div className="max-w-[1400px] mx-auto px-5 md:px-10 py-10 md:py-14">
+          <span className="text-xs font-body font-bold tracking-[0.2em] uppercase text-[var(--color-volt)] block mb-1">
+            Catalog
+          </span>
+          <h1 className="font-display text-4xl md:text-6xl font-bold uppercase tracking-tight text-[var(--color-obsidian)]">
+            {activeCategory === "All" ? "Consoles & Gaming Hardware" : activeCategory}
+          </h1>
+          <p className="font-body text-sm text-[var(--color-slate)] mt-2 font-medium">
+            Showing {filtered.length} verified products
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-[1400px] mx-auto px-5 md:px-10">
+        {/* Filter/sort bar */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between py-6 border-b border-[var(--color-titanium)]/20 gap-4">
+          {/* Categories — desktop */}
+          <div className="hidden md:flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 text-xs font-body font-bold tracking-wider uppercase transition-colors border ${
+                  activeCategory === cat
+                    ? "bg-[var(--color-obsidian)] text-white border-[var(--color-obsidian)]"
+                    : "bg-white text-[var(--color-obsidian)] border-[var(--color-titanium)]/30 hover:border-[var(--color-obsidian)]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Platform Filters */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+            <span className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] mr-1">
+              Platform:
+            </span>
+            {PLATFORMS.map((plat) => (
+              <button
+                key={plat}
+                onClick={() => setActivePlatform(plat)}
+                className={`px-3 py-1.5 text-[11px] font-body font-bold uppercase shrink-0 transition-colors ${
+                  activePlatform === plat
+                    ? "bg-[var(--color-volt)] text-white"
+                    : "bg-white text-[var(--color-obsidian)] border border-[var(--color-titanium)]/30 hover:border-[var(--color-obsidian)]"
+                }`}
+              >
+                {plat}
+              </button>
+            ))}
+          </div>
+
+          {/* Sort & Mobile Filter Toggle */}
+          <div className="flex items-center justify-between md:justify-end gap-4">
+            <button
+              onClick={() => setFilterOpen(!filterOpen)}
+              className="md:hidden text-xs font-body font-bold tracking-wider uppercase text-[var(--color-obsidian)] flex items-center gap-2 px-3 py-2 border border-[var(--color-obsidian)]"
+            >
+              Filter Category ⚙
+            </button>
+
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="text-xs font-body font-bold text-[var(--color-obsidian)] bg-white border border-[var(--color-titanium)]/30 px-3 py-2 outline-none cursor-pointer uppercase tracking-wider"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Mobile Filter Panel */}
+        {filterOpen && (
+          <div className="md:hidden py-4 border-b border-[var(--color-titanium)] flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => {
+                  setActiveCategory(cat);
+                  setFilterOpen(false);
+                }}
+                className={`px-3 py-2 text-xs font-body font-bold uppercase border ${
+                  activeCategory === cat
+                    ? "bg-[var(--color-obsidian)] text-white border-[var(--color-obsidian)]"
+                    : "bg-white text-[var(--color-obsidian)] border-[var(--color-titanium)]/30"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Grid */}
+        {filtered.length === 0 ? (
+          <div className="py-24 text-center">
+            <h3 className="font-display text-2xl font-bold uppercase text-[var(--color-obsidian)]">
+              No Hardware Found Matching Criteria.
+            </h3>
+            <button
+              onClick={() => {
+                setActiveCategory("All");
+                setActivePlatform("All");
+              }}
+              className="mt-4 px-6 py-3 bg-[var(--color-volt)] text-white text-xs font-body font-bold uppercase tracking-widest"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-10">
+            {filtered.map((product, i) => (
+              <ProductCard key={product.id} product={product} priority={i < 4} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
