@@ -12,6 +12,8 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const [successMessage, setSuccessMessage] = useState("");
+
   function update(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement>) =>
       setForm({ ...form, [field]: e.target.value });
@@ -20,6 +22,7 @@ export default function SignupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setSuccessMessage("");
 
     if (form.password !== form.confirmPassword) {
       setError("Passwords don't match.");
@@ -50,19 +53,10 @@ export default function SignupPage() {
         return;
       }
 
-      // Auto sign-in after registration
-      const signInResult = await signIn("credentials", {
-        email: form.email,
-        password: form.password,
-        redirect: false,
-      });
-
-      if (signInResult?.ok) {
-        router.push("/");
-        router.refresh();
-      } else {
-        router.push("/login");
-      }
+      setSuccessMessage(
+        data.message ||
+          "Check your email to verify your account before signing in."
+      );
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -81,13 +75,39 @@ export default function SignupPage() {
         </p>
       </div>
 
-      {error && (
-        <div className="mb-5 px-4 py-3 border-l-2 border-[var(--color-cinnabar)] bg-[var(--color-cinnabar)] bg-opacity-5">
-          <p className="text-sm font-body text-[var(--color-cinnabar)]">{error}</p>
+      {successMessage ? (
+        <div className="flex flex-col gap-6">
+          <div className="p-6 border border-emerald-500/30 bg-emerald-500/10 rounded">
+            <div className="flex items-center gap-3 mb-2 text-emerald-400 font-medium font-body text-base">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              Check your email
+            </div>
+            <p className="text-sm font-body text-[var(--color-void)] leading-relaxed">
+              {successMessage}
+            </p>
+            <p className="text-xs font-body text-[var(--color-umber)] mt-3 opacity-80">
+              We sent a verification link to <span className="font-semibold text-[var(--color-void)]">{form.email}</span>.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="w-full py-4 bg-obsidian text-platinum text-xs font-body tracking-widest uppercase text-center hover:bg-cobalt transition-colors"
+          >
+            Go to Sign In
+          </Link>
         </div>
-      )}
+      ) : (
+        <>
+          {error && (
+            <div className="mb-5 px-4 py-3 border-l-2 border-[var(--color-cinnabar)] bg-[var(--color-cinnabar)] bg-opacity-5">
+              <p className="text-sm font-body text-[var(--color-cinnabar)]">{error}</p>
+            </div>
+          )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         {[
           { id: "name", label: "Full name", type: "text", value: form.name, field: "name" as const, placeholder: "Your name", autocomplete: "name" },
           { id: "email", label: "Email address", type: "email", value: form.email, field: "email" as const, placeholder: "you@example.com", autocomplete: "email" },
@@ -157,6 +177,8 @@ export default function SignupPage() {
           {loading ? "Creating account…" : "Create account"}
         </button>
       </form>
+      </>
+      )}
 
       <div className="mt-8 pt-6 border-t border-[var(--color-ash)]">
         <p className="font-body text-sm text-[var(--color-umber)]">

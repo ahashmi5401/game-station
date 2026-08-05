@@ -27,10 +27,15 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isUnverified, setIsUnverified] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setIsUnverified(false);
+    setResendMessage(null);
     setLoading(true);
 
     try {
@@ -41,15 +46,68 @@ function LoginForm() {
       });
 
       if (result?.error) {
-        setError("Invalid email or password. Please try again.");
+        const errorText = typeof result.error === "string" ? result.error : "";
+        if (
+          errorText.toLowerCase().includes("verify your email") ||
+          errorText.toLowerCase().includes("unverified")
+        ) {
+          setIsUnverified(true);
+          setError("Please verify your email before signing in.");
+        } else {
+          setError(errorText || "Invalid email or password. Please try again.");
+        }
       } else {
         router.push(callbackUrl);
         router.refresh();
       }
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : "";
+      if (errMsg.toLowerCase().includes("verify")) {
+        setIsUnverified(true);
+        setError("Please verify your email before signing in.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    if (!email) {
+      setResendMessage({ type: "error", text: "Please enter your email address first." });
+      return;
+    }
+
+    setResendLoading(true);
+    setResendMessage(null);
+
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setResendMessage({
+          type: "success",
+          text: data.message || "Verification email sent! Check your inbox.",
+        });
+      } else {
+        setResendMessage({
+          type: "error",
+          text: data.error || "Failed to resend verification email.",
+        });
+      }
+    } catch {
+      setResendMessage({
+        type: "error",
+        text: "Something went wrong. Please try again.",
+      });
+    } finally {
+      setResendLoading(false);
     }
   }
 
@@ -65,8 +123,30 @@ function LoginForm() {
       </div>
 
       {error && (
-        <div className="mb-5 px-4 py-3 border-l-2 border-[var(--color-cinnabar)] bg-[var(--color-cinnabar)] bg-opacity-5">
+        <div className="mb-5 p-4 border-l-2 border-[var(--color-cinnabar)] bg-[var(--color-cinnabar)] bg-opacity-5 flex flex-col gap-3">
           <p className="text-sm font-body text-[var(--color-cinnabar)]">{error}</p>
+          {isUnverified && (
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={resendLoading}
+              className="text-xs font-body text-[var(--color-void)] underline hover:text-[var(--color-cinnabar)] text-left transition-colors font-medium"
+            >
+              {resendLoading ? "Sending link…" : "Resend verification email"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {resendMessage && (
+        <div
+          className={`mb-5 p-4 text-xs font-body border rounded ${
+            resendMessage.type === "success"
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+              : "bg-rose-500/10 border-rose-500/30 text-rose-400"
+          }`}
+        >
+          {resendMessage.text}
         </div>
       )}
 

@@ -3,13 +3,15 @@
 import { useCart } from "@/hooks/useCart";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/currency";
+import { buildWhatsAppCheckoutUrl } from "@/lib/whatsapp";
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, totalPrice } =
     useCart();
   const total = totalPrice();
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
 
   // Lock scroll when open
   useEffect(() => {
@@ -19,6 +21,23 @@ export default function CartDrawer() {
       document.body.style.overflow = "";
     };
   }, [isOpen]);
+
+  const handleCheckout = () => {
+    if (items.length === 0) return;
+    const url = buildWhatsAppCheckoutUrl(items, total);
+
+    try {
+      const win = window.open(url, "_blank");
+      if (!win || win.closed || typeof win.closed === "undefined") {
+        setFallbackUrl(url);
+      } else {
+        setFallbackUrl(null);
+        closeCart();
+      }
+    } catch {
+      setFallbackUrl(url);
+    }
+  };
 
   return (
     <>
@@ -161,13 +180,31 @@ export default function CartDrawer() {
             <p className="text-xs font-body text-[var(--color-umber)] opacity-70">
               Shipping and taxes calculated at checkout.
             </p>
-            <Link
-              href="/checkout"
-              onClick={closeCart}
-              className="w-full py-4 bg-obsidian text-platinum text-sm font-body tracking-widest uppercase text-center hover:bg-cobalt transition-colors"
+            <button
+              onClick={handleCheckout}
+              disabled={items.length === 0}
+              className="w-full py-4 bg-obsidian text-platinum text-sm font-body tracking-widest uppercase text-center hover:bg-cobalt transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              Checkout
-            </Link>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              Order via WhatsApp
+            </button>
+
+            {fallbackUrl && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800 text-center">
+                Popup window was blocked by your browser.{" "}
+                <a
+                  href={fallbackUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline hover:text-amber-900"
+                >
+                  Click here to open WhatsApp
+                </a>
+              </div>
+            )}
+
             <button
               onClick={closeCart}
               className="text-xs font-body text-[var(--color-umber)] tracking-wide underline"

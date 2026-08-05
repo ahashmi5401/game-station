@@ -106,6 +106,15 @@
   border-radius: 3px;
 }
 
+/* ─── Hide Scrollbar Utility ─── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* ─── Marquee / Ticker ─── */
 @keyframes marquee {
   from {

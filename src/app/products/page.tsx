@@ -89,64 +89,78 @@ function ProductsContent() {
 
       <div className="max-w-[1400px] mx-auto px-5 md:px-10">
         {/* Filter/sort bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between py-6 border-b border-[var(--color-titanium)]/20 gap-4">
-          {/* Categories — desktop */}
-          <div className="hidden md:flex flex-wrap items-center gap-2">
-            {CATEGORIES.map((cat) => (
+        <div className="py-6 border-b border-[var(--color-titanium)]/20 flex flex-col gap-5">
+          {/* Categories (desktop) & Sort Selector */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Categories — desktop */}
+            <div className="hidden md:flex flex-wrap items-center gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 py-2 text-xs font-body font-bold tracking-wider uppercase transition-colors border ${
+                    activeCategory === cat
+                      ? "bg-[var(--color-obsidian)] text-white border-[var(--color-obsidian)]"
+                      : "bg-white text-[var(--color-obsidian)] border-[var(--color-titanium)]/30 hover:border-[var(--color-obsidian)]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Sort & Mobile Filter Toggle */}
+            <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4">
               <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 text-xs font-body font-bold tracking-wider uppercase transition-colors border ${
-                  activeCategory === cat
-                    ? "bg-[var(--color-obsidian)] text-white border-[var(--color-obsidian)]"
-                    : "bg-white text-[var(--color-obsidian)] border-[var(--color-titanium)]/30 hover:border-[var(--color-obsidian)]"
-                }`}
+                onClick={() => setFilterOpen(!filterOpen)}
+                className="md:hidden text-xs font-body font-bold tracking-wider uppercase text-[var(--color-obsidian)] flex items-center gap-2 px-3.5 py-2 border border-[var(--color-obsidian)] bg-white shadow-xs"
               >
-                {cat}
+                Category {filterOpen ? "▲" : "▼"}
               </button>
-            ))}
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] shrink-0">
+                  Sort:
+                </span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="text-xs font-body font-bold text-[var(--color-obsidian)] bg-white border border-[var(--color-titanium)]/30 px-3 py-2 outline-none cursor-pointer uppercase tracking-wider"
+                >
+                  {SORT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
 
-          {/* Platform Filters */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-            <span className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] mr-1">
+          {/* Platform Filters — responsive flex wrap on desktop/tablet, smooth scroll without raw scrollbars on mobile */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t border-[var(--color-titanium)]/10">
+            <span className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] shrink-0">
               Platform:
             </span>
-            {PLATFORMS.map((plat) => (
-              <button
-                key={plat}
-                onClick={() => setActivePlatform(plat)}
-                className={`px-3 py-1.5 text-[11px] font-body font-bold uppercase shrink-0 transition-colors ${
-                  activePlatform === plat
-                    ? "bg-[var(--color-volt)] text-white"
-                    : "bg-white text-[var(--color-obsidian)] border border-[var(--color-titanium)]/30 hover:border-[var(--color-obsidian)]"
-                }`}
-              >
-                {plat}
-              </button>
-            ))}
-          </div>
-
-          {/* Sort & Mobile Filter Toggle */}
-          <div className="flex items-center justify-between md:justify-end gap-4">
-            <button
-              onClick={() => setFilterOpen(!filterOpen)}
-              className="md:hidden text-xs font-body font-bold tracking-wider uppercase text-[var(--color-obsidian)] flex items-center gap-2 px-3 py-2 border border-[var(--color-obsidian)]"
-            >
-              Filter Category ⚙
-            </button>
-
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="text-xs font-body font-bold text-[var(--color-obsidian)] bg-white border border-[var(--color-titanium)]/30 px-3 py-2 outline-none cursor-pointer uppercase tracking-wider"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative w-full overflow-hidden">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-x-visible no-scrollbar py-0.5 scroll-smooth">
+                {PLATFORMS.map((plat) => (
+                  <button
+                    key={plat}
+                    onClick={() => setActivePlatform(plat)}
+                    className={`px-3 py-1.5 text-[11px] font-body font-bold uppercase shrink-0 transition-colors ${
+                      activePlatform === plat
+                        ? "bg-[var(--color-volt)] text-white shadow-sm"
+                        : "bg-white text-[var(--color-obsidian)] border border-[var(--color-titanium)]/30 hover:border-[var(--color-obsidian)]"
+                    }`}
+                  >
+                    {plat}
+                  </button>
+                ))}
+              </div>
+              {/* Subtle right gradient fade for mobile scroll signaling */}
+              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--color-platinum)] to-transparent sm:hidden" />
+            </div>
           </div>
         </div>
 

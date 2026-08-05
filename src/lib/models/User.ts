@@ -6,6 +6,10 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: "customer" | "admin";
+  emailVerified: Date | null;
+  verificationToken?: string | null;
+  verificationTokenExpires?: Date | null;
+  lastVerificationSentAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -37,6 +41,23 @@ const UserSchema = new Schema<IUser>(
       type: String,
       enum: ["customer", "admin"],
       default: "customer",
+    },
+    emailVerified: {
+      type: Date,
+      default: null,
+    },
+    verificationToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    verificationTokenExpires: {
+      type: Date,
+      default: null,
+    },
+    lastVerificationSentAt: {
+      type: Date,
+      default: null,
     },
   },
   {

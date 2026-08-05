@@ -2,14 +2,33 @@
 
 import { useCart } from "@/hooks/useCart";
 import { formatPKR } from "@/lib/currency";
+import { buildWhatsAppCheckoutUrl } from "@/lib/whatsapp";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, totalPrice, clearCart } = useCart();
   const subtotal = totalPrice();
   const shipping = subtotal > 300 ? 0 : 15;
   const total = subtotal + shipping;
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+
+  const handleCheckout = () => {
+    if (items.length === 0) return;
+    const url = buildWhatsAppCheckoutUrl(items, subtotal);
+
+    try {
+      const win = window.open(url, "_blank");
+      if (!win || win.closed || typeof win.closed === "undefined") {
+        setFallbackUrl(url);
+      } else {
+        setFallbackUrl(null);
+      }
+    } catch {
+      setFallbackUrl(url);
+    }
+  };
 
   if (items.length === 0) {
     return (
@@ -136,12 +155,29 @@ export default function CartPage() {
               </div>
             </div>
 
-            <Link
-              href="/checkout"
-              className="block w-full py-4 mt-8 bg-[var(--color-cinnabar)] text-white text-xs font-body tracking-widest uppercase text-center hover:bg-opacity-90 transition-opacity"
+            <button
+              onClick={handleCheckout}
+              disabled={items.length === 0}
+              className="w-full py-4 mt-8 bg-[var(--color-cinnabar)] text-white text-xs font-body tracking-widest uppercase text-center hover:bg-opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              Proceed to Checkout
-            </Link>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              Order via WhatsApp
+            </button>
+            {fallbackUrl && (
+              <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-200 text-center">
+                Popup window blocked by browser.{" "}
+                <a
+                  href={fallbackUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline hover:text-white"
+                >
+                  Click here to open WhatsApp
+                </a>
+              </div>
+            )}
             <Link href="/products" className="block text-center mt-4 text-xs font-body text-[var(--color-dust)] opacity-50 hover:opacity-80 transition-opacity">
               Continue shopping
             </Link>
