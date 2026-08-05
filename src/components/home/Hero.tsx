@@ -12,11 +12,12 @@ export default function Hero() {
       {/* Background image */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=1400&auto=format&fit=crop&q=80"
-          alt="Game Station — Next Gen Hardware & Consoles"
+          src="/hero.jpg"
+          alt="Game Station — PlayStation 5 Slim Console"
           fill
           className="object-cover object-center opacity-35"
           priority
+          fetchPriority="high"
           sizes="100vw"
         />
         {/* Dark Overlay */}

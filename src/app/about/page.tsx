@@ -20,7 +20,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center mb-24">
           <div className="relative aspect-[4/3] bg-white border border-[var(--color-titanium)]/20 overflow-hidden">
             <Image
-              src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=900&auto=format&fit=crop&q=80"
+              src="/console.png"
               alt="Game Station Hardware Inspection"
               fill
               className="object-cover"
@@ -42,7 +42,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center mb-24 md:flex-row-reverse">
           <div className="relative aspect-[4/3] bg-white border border-[var(--color-titanium)]/20 overflow-hidden">
             <Image
-              src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=900&auto=format&fit=crop&q=80"
+              src="/brandstory.png"
               alt="Retro Restoration Lab"
               fill
               className="object-cover"

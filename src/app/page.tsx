@@ -24,22 +24,22 @@ export default function HomePage() {
               {
                 name: "Consoles",
                 categoryQuery: "Consoles",
-                img: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=800&auto=format&fit=crop&q=80",
+                img: "/console.png",
               },
               {
                 name: "Games",
                 categoryQuery: "Games",
-                img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&auto=format&fit=crop&q=80",
+                img: "/games.png",
               },
               {
                 name: "Controllers & Audio",
                 categoryQuery: "Controllers & Audio",
-                img: "https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?w=800&auto=format&fit=crop&q=80",
+                img: "/controller.png",
               },
               {
                 name: "Retro Hardware",
                 categoryQuery: "Retro & Collectibles",
-                img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80",
+                img: "/retro.png",
               },
             ].map((cat) => (
               <Link

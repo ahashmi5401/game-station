@@ -121,10 +121,12 @@ function ProductsContent() {
               </button>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] shrink-0">
+                <label htmlFor="product-sort-select" className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] shrink-0">
                   Sort:
-                </span>
+                </label>
                 <select
+                  id="product-sort-select"
+                  aria-label="Sort products catalog"
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                   className="text-xs font-body font-bold text-[var(--color-obsidian)] bg-white border border-[var(--color-titanium)]/30 px-3 py-2 outline-none cursor-pointer uppercase tracking-wider"

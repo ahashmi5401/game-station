@@ -58,17 +58,20 @@ export default function Footer() {
               onSubmit={(e) => e.preventDefault()}
               className="flex flex-col gap-3 mt-2"
             >
-              <label className="text-[10px] font-body font-semibold tracking-widest uppercase text-[var(--color-slate)]">
+              <label htmlFor="newsletter-email-input" className="text-[10px] font-body font-semibold tracking-widest uppercase text-[var(--color-slate)]">
                 Get Restock & Drop Alerts
               </label>
               <div className="flex border border-[var(--color-titanium)]">
                 <input
+                  id="newsletter-email-input"
+                  aria-label="Email address for restock alerts"
                   type="email"
                   placeholder="your@email.com"
                   className="flex-1 bg-transparent px-4 py-3 text-sm font-body text-white placeholder:text-[var(--color-slate)] outline-none"
                 />
                 <button
                   type="submit"
+                  aria-label="Subscribe to restock alerts"
                   className="px-5 py-3 bg-[var(--color-volt)] text-white text-xs font-body font-bold tracking-widest uppercase hover:opacity-90 transition-opacity"
                 >
                   Join

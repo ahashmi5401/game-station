@@ -142,18 +142,18 @@ export default function ProductCard({
             </h3>
           </div>
 
-          <div className="pt-2 border-t border-[var(--color-titanium)]/10 flex items-baseline justify-between">
-            <div className="flex items-baseline gap-2">
-              <span className="font-body text-base font-bold text-obsidian">
+          <div className="pt-2 border-t border-[var(--color-titanium)]/10 flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="font-body text-base font-bold text-obsidian truncate">
                 {formatPKR(product.price)}
               </span>
               {product.originalPrice && (
-                <span className="text-xs font-body text-slate line-through">
+                <span className="text-[11px] font-body text-slate line-through truncate hidden sm:inline">
                   {formatPKR(product.originalPrice)}
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-body font-bold tracking-wider uppercase text-volt">
+            <span className="text-[10px] font-body font-bold tracking-wider uppercase text-volt shrink-0 group-hover:translate-x-0.5 transition-transform">
               View Item →
             </span>
           </div>

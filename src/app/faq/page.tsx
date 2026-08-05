@@ -40,6 +40,8 @@ export default function FAQPage() {
             <div key={i} className="py-6">
               <button
                 onClick={() => setOpen(open === i ? null : i)}
+                aria-expanded={open === i}
+                aria-controls={`faq-answer-${i}`}
                 className="w-full flex items-center justify-between text-left font-display text-xl italic text-[var(--color-void)]"
               >
                 {faq.q}
@@ -48,7 +50,7 @@ export default function FAQPage() {
                 </span>
               </button>
               {open === i && (
-                <p className="mt-4 font-body text-sm text-[var(--color-void)] opacity-80 leading-relaxed max-w-[680px]">
+                <p id={`faq-answer-${i}`} className="mt-4 font-body text-sm text-[var(--color-void)] opacity-80 leading-relaxed max-w-[680px]">
                   {faq.a}
                 </p>
               )}

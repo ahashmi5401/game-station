@@ -46,7 +46,7 @@ export const products: Product[] = [
     platform: "PS5",
     condition: "Brand New",
     images: [
-      "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=900&auto=format&fit=crop&q=80",
+      "/h.jpg",
       "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=900&auto=format&fit=crop&q=80",
     ],
     description:

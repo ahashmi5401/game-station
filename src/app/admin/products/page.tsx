@@ -133,10 +133,12 @@ export default function AdminProductsPage() {
         </form>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <span className="text-xs font-body font-bold uppercase text-[var(--color-slate)] shrink-0">
+          <label htmlFor="admin-category-filter" className="text-xs font-body font-bold uppercase text-[var(--color-slate)] shrink-0">
             Filter:
-          </span>
+          </label>
           <select
+            id="admin-category-filter"
+            aria-label="Filter catalog by category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="px-3 py-2 bg-[var(--color-platinum)] border border-[var(--color-titanium)]/30 text-xs font-body text-[var(--color-obsidian)] outline-none cursor-pointer uppercase font-bold"

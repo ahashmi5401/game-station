@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -5,22 +6,23 @@ export default function BrandStory() {
   return (
     <section className="bg-[var(--color-obsidian)] text-white">
       {/* Split layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 min-h-[560px] md:min-h-[640px]">
+      <div className="grid grid-cols-1 md:grid-cols-2">
         {/* Left — image */}
-        <div className="relative h-[340px] md:h-auto overflow-hidden">
+        <div className="relative h-[280px] sm:h-[320px] md:h-[460px] overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=900&auto=format&fit=crop&q=80"
+            src="/brandstory.png"
             alt="Game Station Hardware Inspection & Testing Lab"
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 50vw"
           />
+
           {/* Overlay */}
           <div className="absolute inset-0 bg-[var(--color-obsidian)] opacity-40" />
         </div>
 
         {/* Right — text */}
-        <div className="flex flex-col justify-center px-8 md:px-16 py-14 md:py-20">
+        <div className="flex flex-col justify-center px-8 md:px-16 py-12 md:py-14">
           <span className="text-xs font-body font-bold tracking-[0.2em] uppercase text-[var(--color-volt)] mb-4">
             The Game Station Standard
           </span>
@@ -41,7 +43,9 @@ export default function BrandStory() {
             href="/about"
             className="inline-flex items-center gap-3 text-xs font-body font-bold tracking-[0.2em] uppercase text-white group"
           >
-            <span className="hover-underline">Learn About Our Hardware Lab</span>
+            <span className="hover-underline">
+              Learn About Our Hardware Lab
+            </span>
             <span className="block w-6 h-px bg-[var(--color-volt)] group-hover:w-10 transition-all duration-300" />
           </Link>
         </div>
@@ -57,7 +61,7 @@ export default function BrandStory() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="flex flex-col items-center justify-center py-10 border-r border-[var(--color-titanium)] last:border-r-0 md:[&:nth-child(2)]:border-r"
+            className="flex flex-col items-center justify-center py-8 border-r border-[var(--color-titanium)] last:border-r-0 md:[&:nth-child(2)]:border-r"
           >
             <span className="font-display text-2xl md:text-4xl font-bold uppercase text-[var(--color-volt)]">
               {stat.value}
