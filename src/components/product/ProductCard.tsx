@@ -6,6 +6,7 @@ import { Product } from "@/lib/data/products";
 import { formatPKR } from "@/lib/currency";
 import { useWishlist } from "@/context/WishlistContext";
 
+
 interface ProductCardProps {
   product: Product;
   priority?: boolean;

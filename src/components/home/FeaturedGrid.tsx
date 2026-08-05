@@ -13,17 +13,26 @@ function getImgUrl(p: any): string {
 
 export default function FeaturedGrid() {
   const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadFeatured() {
       try {
+        setLoading(true);
+        setError(null);
         const res = await fetch("/api/products?featured=true");
         if (res.ok) {
           const data = await res.json();
           setProducts(data.products || []);
+        } else {
+          setError("Failed to load featured products. Please try again.");
         }
       } catch (err) {
         console.error("Failed to load featured products:", err);
+        setError("Unable to connect to server. Please check your connection.");
+      } finally {
+        setLoading(false);
       }
     }
     loadFeatured();
@@ -53,8 +62,92 @@ export default function FeaturedGrid() {
 
         {/* Asymmetric grid */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-4">
-          {/* Large hero card — col-span 7 */}
-          {first && (
+          {error ? (
+            <div className="col-span-2 md:col-span-12 bg-white border border-red-200 p-8 text-center">
+              <div className="flex flex-col items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+                <h3 className="font-display text-lg font-bold uppercase text-[var(--color-obsidian)]">
+                  Unable to Load Featured Hardware
+                </h3>
+                <p className="font-body text-sm text-[var(--color-slate)] max-w-md">
+                  {error}
+                </p>
+                <button
+                  onClick={() => window.location.reload()}
+                  className="px-6 py-3 bg-[var(--color-volt)] text-white text-xs font-body font-bold uppercase tracking-wider hover:bg-[var(--color-obsidian)] transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            </div>
+          ) : loading ? (
+            <>
+              {/* Large hero card skeleton — col-span 7 */}
+              <div className="col-span-2 md:col-span-7 bg-white border border-[var(--color-titanium)]/20 p-5 flex flex-col justify-between">
+                <div className="aspect-[16/10] w-full bg-[var(--color-platinum)] mb-4">
+                  <div className="w-full h-full bg-[var(--color-titanium)]/5 animate-pulse" />
+                </div>
+                <div>
+                  <div className="h-3 w-20 bg-[var(--color-titanium)]/5 animate-pulse mb-2" />
+                  <div className="h-7 w-3/4 bg-[var(--color-titanium)]/5 animate-pulse mb-2" />
+                  <div className="h-4 w-full bg-[var(--color-titanium)]/5 animate-pulse mb-1" />
+                  <div className="h-4 w-2/3 bg-[var(--color-titanium)]/5 animate-pulse mb-4" />
+                  <div className="pt-4 border-t border-[var(--color-titanium)]/20 flex items-center justify-between">
+                    <div className="h-6 w-24 bg-[var(--color-titanium)]/5 animate-pulse" />
+                    <div className="h-4 w-32 bg-[var(--color-titanium)]/5 animate-pulse" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right column skeletons */}
+              <div className="col-span-2 md:col-span-5 flex flex-col gap-4">
+                {/* Top row: 2 side by side */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-white border border-[var(--color-titanium)]/20 p-3.5 flex flex-col justify-between">
+                    <div className="aspect-square w-full bg-[var(--color-platinum)] mb-3">
+                      <div className="w-full h-full bg-[var(--color-titanium)]/5 animate-pulse" />
+                    </div>
+                    <div>
+                      <div className="h-4 w-full bg-[var(--color-titanium)]/5 animate-pulse mb-1" />
+                      <div className="h-4 w-16 bg-[var(--color-titanium)]/5 animate-pulse" />
+                    </div>
+                  </div>
+                  <div className="bg-white border border-[var(--color-titanium)]/20 p-3.5 flex flex-col justify-between">
+                    <div className="aspect-square w-full bg-[var(--color-platinum)] mb-3">
+                      <div className="w-full h-full bg-[var(--color-titanium)]/5 animate-pulse" />
+                    </div>
+                    <div>
+                      <div className="h-4 w-full bg-[var(--color-titanium)]/5 animate-pulse mb-1" />
+                      <div className="h-4 w-16 bg-[var(--color-titanium)]/5 animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom: wide card skeleton */}
+                <div className="bg-white border border-[var(--color-titanium)]/20 p-4 flex flex-col justify-between flex-1">
+                  <div className="aspect-[16/9] w-full bg-[var(--color-platinum)] mb-3">
+                    <div className="w-full h-full bg-[var(--color-titanium)]/5 animate-pulse" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="h-4 w-1/2 bg-[var(--color-titanium)]/5 animate-pulse mb-1" />
+                      <div className="h-3 w-24 bg-[var(--color-titanium)]/5 animate-pulse" />
+                    </div>
+                    <div className="h-5 w-20 bg-[var(--color-titanium)]/5 animate-pulse" />
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Large hero card — col-span 7 */}
+              {first && (
             <Link
               href={`/products/${first.slug}`}
               className="col-span-2 md:col-span-7 group bg-white border border-[var(--color-titanium)]/20 p-5 flex flex-col justify-between hover:border-[var(--color-obsidian)] transition-colors"
@@ -181,6 +274,8 @@ export default function FeaturedGrid() {
               </Link>
             )}
           </div>
+        </>
+          )}
         </div>
 
         {/* Mobile view-all */}

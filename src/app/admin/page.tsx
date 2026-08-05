@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 
 interface DashboardStats {
   totalProducts: number;
@@ -34,16 +35,29 @@ export default function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       {/* Header */}
-      <div>
-        <span className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-volt)] block mb-1">
-          Overview
-        </span>
-        <h1 className="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight text-[var(--color-obsidian)]">
-          Admin Dashboard
-        </h1>
-        <p className="font-body text-xs text-[var(--color-slate)] mt-1 font-medium">
-          Manage hardware catalog, inventory stock, and storefront features.
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <span className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-volt)] block mb-1">
+            Overview
+          </span>
+          <h1 className="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight text-[var(--color-obsidian)]">
+            Admin Dashboard
+          </h1>
+          <p className="font-body text-xs text-[var(--color-slate)] mt-1 font-medium">
+            Manage hardware catalog, inventory stock, and storefront features.
+          </p>
+        </div>
+        <button
+          onClick={() => signOut({ callbackUrl: "/" })}
+          className="text-xs font-body font-bold uppercase tracking-wider text-[var(--color-slate)] hover:text-[var(--color-volt)] transition-colors flex items-center gap-2 px-4 py-2 border border-[var(--color-titanium)]/30 hover:border-[var(--color-volt)]"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Sign Out
+        </button>
       </div>
 
       {/* Stats Grid */}

@@ -12,6 +12,7 @@ export default function CartDrawer() {
     useCart();
   const total = totalPrice();
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   // Lock scroll when open
   useEffect(() => {
@@ -22,21 +23,39 @@ export default function CartDrawer() {
     };
   }, [isOpen]);
 
-  const handleCheckout = () => {
-    if (items.length === 0) return;
-    const url = buildWhatsAppCheckoutUrl(items, total);
-
-    try {
-      const win = window.open(url, "_blank");
-      if (!win || win.closed || typeof win.closed === "undefined") {
-        setFallbackUrl(url);
-      } else {
-        setFallbackUrl(null);
+  // Close on escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
         closeCart();
       }
-    } catch {
-      setFallbackUrl(url);
-    }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [isOpen, closeCart]);
+
+  const handleCheckout = () => {
+    if (items.length === 0) return;
+    setIsCheckingOut(true);
+    
+    // Small delay to show loading state
+    setTimeout(() => {
+      const url = buildWhatsAppCheckoutUrl(items, total);
+
+      try {
+        const win = window.open(url, "_blank");
+        if (!win || win.closed || typeof win.closed === "undefined") {
+          setFallbackUrl(url);
+        } else {
+          setFallbackUrl(null);
+          closeCart();
+        }
+      } catch {
+        setFallbackUrl(url);
+      } finally {
+        setIsCheckingOut(false);
+      }
+    }, 500);
   };
 
   return (
