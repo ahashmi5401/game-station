@@ -13,9 +13,11 @@ export default function CartPage() {
   const shipping = subtotal > 15000 ? 0 : 500;
   const total = subtotal + shipping;
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const handleCheckout = () => {
     if (items.length === 0) return;
+    setIsCheckingOut(true);
     const url = buildWhatsAppCheckoutUrl(items, subtotal);
 
     try {
@@ -27,6 +29,8 @@ export default function CartPage() {
       }
     } catch {
       setFallbackUrl(url);
+    } finally {
+      setIsCheckingOut(false);
     }
   };
 
