@@ -51,7 +51,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="font-body text-sm text-[var(--color-slate)] leading-relaxed max-w-[280px]">
-              Next-gen hardware, sealed physical game titles, and 100% certified pre-owned retro consoles with a 1-year warranty.
+              Next-gen hardware, sealed physical game titles, and 100% certified pre-owned retro consoles .
             </p>
             {/* Newsletter */}
             <form

@@ -36,7 +36,7 @@ export default function BrandStory() {
           <div className="w-12 h-1 bg-[var(--color-volt)] mb-6" />
 
           <p className="font-body text-sm md:text-base text-[var(--color-platinum)] opacity-80 leading-relaxed max-w-[420px] mb-8">
-            Every pre-owned console and retro system undergoes our 48-hour thermal burn-in test, optical drive laser calibration, and full internal dust removal. We stand behind every unit with an official 1-Year Game Station Warranty.
+            Every pre-owned console and retro system undergoes our 48-hour thermal burn-in test, optical drive laser calibration, and full internal dust removal.
           </p>
 
           <Link
@@ -52,11 +52,10 @@ export default function BrandStory() {
       </div>
 
       {/* Stats row */}
-      <div className="border-t border-[var(--color-titanium)] grid grid-cols-2 md:grid-cols-4">
+      <div className="border-t border-[var(--color-titanium)] grid grid-cols-2 md:grid-cols-3">
         {[
           { value: "48-HR", label: "Thermal Stress Testing" },
           { value: "100%", label: "Original Discs & Media" },
-          { value: "1-YEAR", label: "Full Hardware Warranty" },
           { value: "24-HR", label: "Insured Dispatch" },
         ].map((stat) => (
           <div

@@ -42,7 +42,7 @@ export default function Hero() {
         </h1>
 
         <p className="font-body text-sm md:text-base text-platinum opacity-85 max-w-[480px] leading-relaxed mb-8 md:mb-10">
-          From sealed PlayStation 5 Slim consoles to restored Game Boy Color hardware and physical Blu-ray game discs. Tested with a 1-year Game Station warranty.
+          From sealed PlayStation 5 Slim consoles to restored Game Boy Color hardware and physical Blu-ray game discs.
         </p>
 
         {/* Buttons with explicit padding and clean gap */}
@@ -66,7 +66,6 @@ export default function Hero() {
         {/* Spec Pill bar */}
         <div className="mt-12 pt-8 border-t border-titanium/60 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-[900px]">
           {[
-            { label: "Hardware Guarantee", val: "1-Year Warranty" },
             { label: "Refurbished Units", val: "48-Hr Burn-In Tested" },
             { label: "Physical Media", val: "100% Original Discs" },
             { label: "Express Shipping", val: "Insured Dispatch" },
