@@ -4,7 +4,6 @@ import { useWishlist } from "@/context/WishlistContext";
 import ProductCard from "@/components/product/ProductCard";
 import Link from "next/link";
 import { formatPKR } from "@/lib/currency";
-import { getProductById } from "@/lib/data/products";
 
 export default function WishlistPage() {
   const { wishlist, isLoading, removeFromWishlist } = useWishlist();
@@ -69,13 +68,10 @@ export default function WishlistPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {wishlist.map((item) => {
-              const productIdStr = typeof item.productId === "object" && item.productId !== null
-                ? item.productId._id || item.productId.id
-                : item.productId;
-              const product = getProductById(productIdStr);
+              const product = item.productId;
               if (!product) return null;
 
-              const productId = product.id;
+              const productId = product._id || product.id;
               const isOutOfStock = product.stock !== undefined ? product.stock <= 0 : !product.inStock;
 
               return (

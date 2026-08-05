@@ -90,6 +90,7 @@ function ProductDetailContent({ product }: { product: any }) {
       condition: selectedCondition,
       edition: selectedEdition,
       quantity: qty,
+      stock: product.stock,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);

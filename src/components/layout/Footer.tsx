@@ -87,8 +87,8 @@ export default function Footer() {
                 {heading}
               </h3>
               <ul className="flex flex-col gap-3">
-                {links.map((link) => (
-                  <li key={link.href}>
+                {links.map((link, index) => (
+                  <li key={`${link.href}-${index}`}>
                     <Link
                       href={link.href}
                       className="text-sm font-body text-[var(--color-slate)] hover:text-white transition-colors hover-underline"

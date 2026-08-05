@@ -12,13 +12,13 @@ export default function Hero() {
       {/* Background image */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/hero.jpg"
-          alt="Game Station — PlayStation 5 Slim Console"
+          src="/hero.png"
+          alt="Game Station Hero"
           fill
-          className="object-cover object-center opacity-35"
           priority
           fetchPriority="high"
           sizes="100vw"
+          className="object-cover object-[75%_center] opacity-35"
         />
         {/* Dark Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-transparent" />

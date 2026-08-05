@@ -19,13 +19,15 @@ async function handleRestockNotifications(
   updatedProduct: any
 ) {
   try {
+    const productObjectId = new mongoose.Types.ObjectId(productId);
+    
     if (newStock <= 0) {
-      await Wishlist.updateMany({ productId }, { $set: { notified: false } });
+      await Wishlist.updateMany({ productId: productObjectId }, { $set: { notified: false } });
     } else if (oldStock <= 0 && newStock > 0) {
       if (!User) console.log("User model registered");
 
       const wishlistEntries = await Wishlist.find({
-        productId,
+        productId: productObjectId,
         notifyOnRestock: true,
         notified: false,
       }).populate("userId");

@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { getProductById } from "@/lib/data/products";
 
 export interface CartItem {
   id: string;
@@ -11,6 +10,7 @@ export interface CartItem {
   condition: string;
   edition?: string;
   quantity: number;
+  stock?: number;
 }
 
 interface CartStore {
@@ -36,11 +36,8 @@ export const useCart = create<CartStore>()(
       isOpen: false,
 
       addItem: (newItem) => {
-        const product = getProductById(newItem.productId);
-        if (product && (product.stock !== undefined ? product.stock <= 0 : !product.inStock)) {
-          return;
-        }
-
+        // Stock check is now done at the product page level before adding to cart
+        // This hook just manages the cart state
         const items = get().items;
         const existingIndex = items.findIndex(
           (i) =>
@@ -52,7 +49,8 @@ export const useCart = create<CartStore>()(
         if (existingIndex >= 0) {
           const updated = [...items];
           const currentQty = updated[existingIndex].quantity;
-          const maxStock = product?.stock !== undefined ? product.stock : Infinity;
+          // Use the stock value passed in the item if available, otherwise no limit
+          const maxStock = newItem.stock !== undefined ? newItem.stock : Infinity;
           updated[existingIndex].quantity = Math.min(maxStock, currentQty + newItem.quantity);
           set({ items: updated, isOpen: true });
         } else {

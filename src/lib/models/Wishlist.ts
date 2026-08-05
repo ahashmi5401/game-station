@@ -2,7 +2,7 @@ import mongoose, { Document, Model, Schema } from "mongoose";
 
 export interface IWishlist extends Document {
   userId: mongoose.Types.ObjectId;
-  productId: string;
+  productId: mongoose.Types.ObjectId;
   notifyOnRestock: boolean;
   notified: boolean;
   createdAt: Date;
@@ -17,7 +17,8 @@ const WishlistSchema = new Schema<IWishlist>(
       required: [true, "userId is required"],
     },
     productId: {
-      type: String,
+      type: Schema.Types.ObjectId,
+      ref: "Product",
       required: [true, "productId is required"],
     },
     notifyOnRestock: {

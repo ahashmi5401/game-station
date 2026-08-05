@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 export interface WishlistItem {
   _id: string;
   userId: string;
-  productId: any; // Can be string ID or populated Product object
+  productId: any; // Can be ObjectId (populated Product) or string ID
   notifyOnRestock: boolean;
   notified: boolean;
   createdAt: string;
@@ -73,17 +73,21 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [refreshWishlist]);
 
   const wishlistProductIds = new Set(
-    wishlist.map((item) =>
-      typeof item.productId === "object" && item.productId !== null
-        ? item.productId._id || item.productId.id
-        : item.productId
-    )
+    wishlist.map((item) => {
+      // Handle both populated ObjectId and string ID
+      if (typeof item.productId === "object" && item.productId !== null) {
+        return item.productId._id?.toString() || item.productId.id?.toString();
+      }
+      return item.productId;
+    })
   );
 
   const isInWishlist = useCallback(
     (productId: string) => {
       if (!productId) return false;
-      return wishlistProductIds.has(productId);
+      const result = wishlistProductIds.has(productId);
+      console.log("[WISHLIST_DEBUG] isInWishlist check:", productId, "result:", result, "set size:", wishlistProductIds.size);
+      return result;
     },
     [wishlistProductIds]
   );
@@ -103,7 +107,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         prev.filter((item) => {
           const id =
             typeof item.productId === "object" && item.productId !== null
-              ? item.productId._id || item.productId.id
+              ? item.productId._id?.toString() || item.productId.id?.toString()
               : item.productId;
           return id !== productId;
         })
