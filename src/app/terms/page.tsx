@@ -6,7 +6,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="font-body text-sm text-[var(--color-void)] opacity-80 leading-relaxed">
-          By accessing and placing an order with ARKIVE, you confirm that you are in agreement with and bound by the terms of service contained herein.
+          By accessing and placing an order with Game Station, you confirm that you are in agreement with and bound by the terms of service contained herein.
         </p>
       </div>
     </div>

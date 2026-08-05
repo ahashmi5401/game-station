@@ -57,7 +57,14 @@ function LoginForm() {
           setError(errorText || "Invalid email or password. Please try again.");
         }
       } else {
-        router.push(callbackUrl);
+        // Fetch session to check role for redirect
+        const sessionRes = await fetch("/api/auth/session");
+        const sessionData = await sessionRes.json();
+        if (sessionData?.user?.role === "admin") {
+          router.push("/admin");
+        } else {
+          router.push(callbackUrl);
+        }
         router.refresh();
       }
     } catch (err: unknown) {

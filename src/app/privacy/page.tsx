@@ -6,7 +6,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="font-body text-sm text-[var(--color-void)] opacity-80 leading-relaxed">
-          At ARKIVE, we respect your personal data. We collect only the information necessary to process your orders and improve your store experience. We do not sell or trade customer data to third parties.
+          At Game Station, we respect your personal data. We collect only the information necessary to process your hardware and media orders and improve your store experience. We do not sell or trade customer data to third parties.
         </p>
       </div>
     </div>

@@ -39,8 +39,8 @@ function ProductDetailContent({ product }: { product: Product }) {
       name: `${product.name} (${selectedCondition})`,
       price: product.price,
       image: product.images[0],
-      size: product.platform,
-      color: selectedCondition,
+      condition: selectedCondition,
+      edition: selectedEdition,
       quantity: qty,
     });
     setAdded(true);

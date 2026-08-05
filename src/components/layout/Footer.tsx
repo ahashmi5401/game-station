@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 const FOOTER_LINKS = {
   Hardware: [
@@ -25,6 +26,12 @@ const FOOTER_LINKS = {
 };
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <footer className="bg-[var(--color-obsidian)] text-white border-t border-[var(--color-titanium)]">
       {/* Top section */}
@@ -100,7 +107,7 @@ export default function Footer() {
             © 2026 Game Station Inc. All rights reserved. Registered gaming retailer.
           </p>
           <div className="flex items-center gap-5">
-            {["Privacy", "Terms", "Sizing"].map((item) => (
+            {["Privacy", "Terms", "Returns"].map((item) => (
               <Link
                 key={item}
                 href={`/${item.toLowerCase()}`}

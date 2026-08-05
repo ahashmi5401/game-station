@@ -123,7 +123,7 @@ export default function CartDrawer() {
                       {item.name}
                     </p>
                     <p className="text-xs font-body text-[var(--color-umber)] mt-0.5">
-                      {item.color} · {item.size}
+                      {item.condition}{item.edition ? ` · ${item.edition}` : ""}
                     </p>
                     <p className="font-body text-sm font-medium text-[var(--color-void)] mt-2">
                       {formatPKR(item.price)}

@@ -10,7 +10,7 @@ import { useState } from "react";
 export default function CartPage() {
   const { items, removeItem, updateQuantity, totalPrice, clearCart } = useCart();
   const subtotal = totalPrice();
-  const shipping = subtotal > 300 ? 0 : 15;
+  const shipping = subtotal > 15000 ? 0 : 500;
   const total = subtotal + shipping;
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
 
@@ -37,8 +37,7 @@ export default function CartPage() {
           Your cart is empty.
         </h1>
         <p className="font-body text-sm text-[var(--color-umber)] max-w-[300px]">
-          No pieces added yet. Browse the collection to find something
-          permanent.
+          No items added yet. Browse the collection to upgrade your setup.
         </p>
         <Link
           href="/products"
@@ -79,12 +78,12 @@ export default function CartPage() {
                       {item.name}
                     </p>
                     <p className="text-xs font-body text-[var(--color-umber)]">
-                      {item.color} · {item.size}
+                      {item.condition}{item.edition ? ` · ${item.edition}` : ""}
                     </p>
-                                    {/* Mobile price */}
-                                    <p className="md:hidden font-body text-sm font-medium text-[var(--color-void)] mt-1">
-                                      {formatPKR(item.price * item.quantity)}
-                                    </p>
+                    {/* Mobile price */}
+                    <p className="md:hidden font-body text-sm font-medium text-[var(--color-void)] mt-1">
+                      {formatPKR(item.price * item.quantity)}
+                    </p>
                     {/* Mobile quantity */}
                     <div className="flex items-center gap-2 mt-2 md:hidden">
                       <div className="flex items-center border border-[var(--color-ash)]">
@@ -134,7 +133,7 @@ export default function CartPage() {
             <h2 className="font-display text-2xl italic text-[var(--color-dust)] mb-6">
               Order Summary
             </h2>
-                <div className="flex flex-col gap-4 text-sm font-body">
+            <div className="flex flex-col gap-4 text-sm font-body">
               <div className="flex justify-between text-[var(--color-dust)] opacity-70">
                 <span>Subtotal</span>
                 <span>{formatPKR(subtotal)}</span>
@@ -145,7 +144,7 @@ export default function CartPage() {
               </div>
               {shipping > 0 && (
                 <p className="text-xs text-[var(--color-dust)] opacity-40">
-                  Free shipping on orders over {formatPKR(300)}
+                  Free shipping on orders over {formatPKR(15000)}
                 </p>
               )}
               <div className="h-px bg-white bg-opacity-10 my-2" />

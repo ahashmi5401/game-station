@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useCart } from "@/hooks/useCart";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import MobileDrawer from "./MobileDrawer";
 
 const NAV_LINKS = [
@@ -16,6 +17,13 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
+
+  // Hide Navbar on admin routes
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   const { data: session } = useSession();
   const { totalItems, openCart } = useCart();
   const count = totalItems();

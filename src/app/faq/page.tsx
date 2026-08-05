@@ -5,20 +5,20 @@ import { formatPKR } from "@/lib/currency";
 
 const FAQS = [
   {
-    q: "Where are ARKIVE products manufactured?",
-    a: "Our knitwear is produced in Hawick, Scotland; tailored pieces in Vicenza, Italy; and silk overshirts in Porto, Portugal. We partner strictly with ethical workshops.",
+    q: "How are Game Station consoles and hardware sourced & tested?",
+    a: "All pre-owned and refurbished hardware undergoes our rigorous 'Tested, Cleaned & Certified' inspection process. Our certified technicians check thermal performance, power delivery, optical drives, controller drift, and output ports before any item is certified for sale.",
   },
   {
     q: "What is your shipping policy?",
-    a: `We offer complimentary worldwide shipping on all orders above ${formatPKR(300)}. Orders below ${formatPKR(300)} incur a standard flat rate of ${formatPKR(15)}. All shipments are fully insured.`,
+    a: `We offer complimentary shipping across Pakistan on all orders above ${formatPKR(15000)}. Orders below ${formatPKR(15000)} incur a flat rate of ${formatPKR(500)}. All shipments are securely packed and fully insured.`,
   },
   {
-    q: "How do returns work?",
-    a: "We accept unworn returns with original tags within 30 days of receipt. Return shipping is free for domestic customers.",
+    q: "How do returns and hardware warranties work?",
+    a: "We provide a 7-day testing guarantee and warranty on all consoles and hardware. If your item experiences any technical malfunction, return it with the original packaging and intact warranty seals for a repair, replacement, or store credit.",
   },
   {
-    q: "How do I care for silk and merino garments?",
-    a: "Each product detail page includes specific care instructions. As a general rule, we recommend dry cleaning for silk and structured blazers, and gentle hand-washing or wool cycle for extra-fine merino.",
+    q: "How should I care for and maintain my console?",
+    a: "Position your console in an open, well-ventilated area away from dust and enclosed cabinets. Periodically clear air intake vents, avoid moving the console while a disc is spinning, and use surge protectors to protect internal power supplies.",
   },
 ];
 
@@ -32,7 +32,7 @@ export default function FAQPage() {
           Frequently Asked Questions
         </h1>
         <p className="font-body text-sm text-[var(--color-umber)] mb-12">
-          Everything you need to know about our collection, shipping, and care.
+          Everything you need to know about our certified hardware, shipping, and console maintenance.
         </p>
 
         <div className="divide-y divide-[var(--color-ash)] border-y border-[var(--color-ash)]">

@@ -7,8 +7,8 @@ export interface CartItem {
   name: string;
   price: number;
   image: string;
-  size: string;
-  color: string;
+  condition: string;
+  edition?: string;
   quantity: number;
 }
 
@@ -39,8 +39,8 @@ export const useCart = create<CartStore>()(
         const existingIndex = items.findIndex(
           (i) =>
             i.productId === newItem.productId &&
-            i.size === newItem.size &&
-            i.color === newItem.color
+            i.condition === newItem.condition &&
+            (i.edition || "") === (newItem.edition || "")
         );
 
         if (existingIndex >= 0) {
@@ -48,7 +48,7 @@ export const useCart = create<CartStore>()(
           updated[existingIndex].quantity += newItem.quantity;
           set({ items: updated, isOpen: true });
         } else {
-          const id = `${newItem.productId}-${newItem.size}-${newItem.color}-${Date.now()}`;
+          const id = `${newItem.productId}-${newItem.condition}-${newItem.edition || "std"}-${Date.now()}`;
           set({ items: [...items, { ...newItem, id }], isOpen: true });
         }
       },
@@ -79,7 +79,7 @@ export const useCart = create<CartStore>()(
         get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
     }),
     {
-      name: "arkive-cart",
+      name: "game-station-cart",
       partialize: (state) => ({ items: state.items }),
     }
   )
