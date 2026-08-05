@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, use } from "react";
+import { useState, useEffect, use } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getProductBySlug, Product } from "@/lib/data/products";
 import { formatPKR } from "@/lib/currency";
 import { useCart } from "@/hooks/useCart";
+import { useWishlist } from "@/context/WishlistContext";
 import Link from "next/link";
 
 interface PageProps {
@@ -14,31 +14,79 @@ interface PageProps {
 
 export default function ProductDetailPage({ params }: PageProps) {
   const { slug } = use(params);
-  const product = getProductBySlug(slug);
+  const [product, setProduct] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFoundState, setNotFoundState] = useState(false);
 
-  if (!product) notFound();
+  useEffect(() => {
+    async function loadProduct() {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/products/${encodeURIComponent(slug)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.product) {
+            setProduct(data.product);
+          } else {
+            setNotFoundState(true);
+          }
+        } else {
+          setNotFoundState(true);
+        }
+      } catch (err) {
+        console.error("Error loading product detail:", err);
+        setNotFoundState(true);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProduct();
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="bg-[var(--color-platinum)] min-h-screen pt-[84px] md:pt-[96px] flex items-center justify-center py-24">
+        <p className="font-display text-xl font-bold uppercase text-[var(--color-slate)]">
+          Loading hardware specifications…
+        </p>
+      </div>
+    );
+  }
+
+  if (notFoundState || !product) {
+    notFound();
+  }
 
   return <ProductDetailContent product={product} />;
 }
 
-function ProductDetailContent({ product }: { product: Product }) {
+function ProductDetailContent({ product }: { product: any }) {
   const [activeImage, setActiveImage] = useState(0);
   const [selectedCondition, setSelectedCondition] = useState<string>(
-    product.condition
+    product.condition || "Brand New"
   );
   const [selectedEdition, setSelectedEdition] = useState<string>(
-    product.variants.editions ? product.variants.editions[0] : "Standard"
+    product.variants?.editions ? product.variants.editions[0] : "Standard"
   );
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+
+  const productId = product._id || product.id;
+  const wishlisted = isInWishlist(productId);
+  const isOutOfStock = product.stock !== undefined ? product.stock <= 0 : !product.inStock;
+
+  const imageUrls: string[] = Array.isArray(product.images) && product.images.length > 0
+    ? product.images.map((img: any) => (typeof img === "string" ? img : img.url || "/game-station-logo.jpg"))
+    : ["/game-station-logo.jpg"];
 
   function handleAddToCart() {
     addItem({
-      productId: product.id,
+      productId: product._id || product.id,
       name: `${product.name} (${selectedCondition})`,
       price: product.price,
-      image: product.images[0],
+      image: imageUrls[0],
       condition: selectedCondition,
       edition: selectedEdition,
       quantity: qty,
@@ -63,7 +111,7 @@ function ProductDetailContent({ product }: { product: Product }) {
             Hardware Catalog
           </Link>
           <span>/</span>
-          <span className="text-[var(--color-obsidian)] truncate max-w-[200px] sm:max-w-none">
+          <span className="text-[var(--color-obsidian)] truncate max-w-[200px] sm:max-w-none font-bold">
             {product.name}
           </span>
         </nav>
@@ -75,7 +123,7 @@ function ProductDetailContent({ product }: { product: Product }) {
           {/* Main image */}
           <div className="relative aspect-[4/3] w-full bg-white border border-[var(--color-titanium)]/20 overflow-hidden">
             <Image
-              src={product.images[activeImage]}
+              src={imageUrls[activeImage] || imageUrls[0]}
               alt={product.name}
               fill
               className="object-cover transition-opacity duration-300"
@@ -91,9 +139,9 @@ function ProductDetailContent({ product }: { product: Product }) {
           </div>
 
           {/* Thumbnails */}
-          {product.images.length > 1 && (
+          {imageUrls.length > 1 && (
             <div className="flex gap-3 overflow-x-auto pb-1">
-              {product.images.map((img, i) => (
+              {imageUrls.map((img, i) => (
                 <button
                   key={i}
                   onClick={() => setActiveImage(i)}
@@ -118,8 +166,8 @@ function ProductDetailContent({ product }: { product: Product }) {
                 {product.category}
               </span>
               <span className="text-[var(--color-slate)]">•</span>
-              <span className="text-[10px] font-body font-bold tracking-widest uppercase text-[var(--color-slate)]">
-                {product.badge || "Verified Hardware"}
+              <span className={`text-[10px] font-body font-bold tracking-widest uppercase ${isOutOfStock ? "text-red-600 font-extrabold" : "text-[var(--color-slate)]"}`}>
+                {isOutOfStock ? "Out of Stock" : (product.badge || "Verified Hardware")}
               </span>
             </div>
 
@@ -142,13 +190,13 @@ function ProductDetailContent({ product }: { product: Product }) {
           <div className="h-px bg-[var(--color-titanium)]/20" />
 
           {/* Condition Selector */}
-          {product.variants.conditions && (
+          {product.variants?.conditions && (
             <div>
               <label className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-obsidian)] block mb-3">
                 Condition Selection
               </label>
               <div className="flex flex-wrap gap-2">
-                {product.variants.conditions.map((cond) => (
+                {product.variants.conditions.map((cond: string) => (
                   <button
                     key={cond}
                     onClick={() => setSelectedCondition(cond)}
@@ -166,13 +214,13 @@ function ProductDetailContent({ product }: { product: Product }) {
           )}
 
           {/* Edition Selector */}
-          {product.variants.editions && (
+          {product.variants?.editions && (
             <div>
               <label className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-obsidian)] block mb-3">
                 Console / Disc Edition
               </label>
               <div className="flex flex-wrap gap-2">
-                {product.variants.editions.map((ed) => (
+                {product.variants.editions.map((ed: string) => (
                   <button
                     key={ed}
                     onClick={() => setSelectedEdition(ed)}
@@ -190,58 +238,133 @@ function ProductDetailContent({ product }: { product: Product }) {
           )}
 
           {/* Quantity */}
-          <div className="flex items-center gap-4">
-            <label className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-slate)]">
-              Quantity:
-            </label>
-            <div className="flex items-center border border-[var(--color-titanium)]">
+          {!isOutOfStock && (
+            <div className="flex items-center gap-4">
+              <label className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-slate)]">
+                Quantity:
+              </label>
+              <div className="flex items-center border border-[var(--color-titanium)]">
+                <button
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  className="px-3 py-1.5 text-sm hover:text-[var(--color-volt)] font-bold"
+                >
+                  −
+                </button>
+                <span className="px-4 py-1.5 text-sm font-body font-bold min-w-[36px] text-center">
+                  {qty}
+                </span>
+                <button
+                  onClick={() => setQty(product.stock !== undefined ? Math.min(product.stock, qty + 1) : qty + 1)}
+                  disabled={product.stock !== undefined && qty >= product.stock}
+                  className="px-3 py-1.5 text-sm hover:text-[var(--color-volt)] font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons: Add to Cart / Wishlist / Notify Me */}
+          {isOutOfStock ? (
+            <div className="flex flex-col gap-3">
               <button
-                onClick={() => setQty(Math.max(1, qty - 1))}
-                className="px-3 py-1.5 text-sm hover:text-[var(--color-volt)] font-bold"
+                type="button"
+                onClick={() => toggleWishlist(productId, true)}
+                id="notify-restock-btn"
+                className={`w-full py-4 text-xs font-body font-bold tracking-[0.16em] uppercase transition-all duration-300 flex items-center justify-center gap-2 ${
+                  wishlisted
+                    ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                    : "bg-[var(--color-volt)] text-white hover:bg-[var(--color-obsidian)] shadow-md"
+                }`}
               >
-                −
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill={wishlisted ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                {wishlisted
+                  ? "✓ Restock Notification Active"
+                  : "Notify me when back in stock"}
               </button>
-              <span className="px-4 py-1.5 text-sm font-body font-bold min-w-[36px] text-center">
-                {qty}
-              </span>
+
               <button
-                onClick={() => setQty(qty + 1)}
-                className="px-3 py-1.5 text-sm hover:text-[var(--color-volt)] font-bold"
+                type="button"
+                disabled
+                className="w-full py-3 bg-gray-200 text-gray-500 text-xs font-body font-bold tracking-widest uppercase cursor-not-allowed text-center"
               >
-                +
+                Out of Stock
               </button>
             </div>
-          </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                id="add-to-cart-btn"
+                className={`flex-1 py-4 text-xs font-body font-bold tracking-[0.16em] uppercase transition-all duration-300 ${
+                  added
+                    ? "bg-green-700 text-white"
+                    : "bg-[var(--color-volt)] text-white hover:bg-[var(--color-obsidian)]"
+                }`}
+              >
+                {added ? "✓ Added to Cart" : "Add to Cart"}
+              </button>
 
-          {/* Add to Cart */}
-          <button
-            onClick={handleAddToCart}
-            id="add-to-cart-btn"
-            className={`w-full py-4 text-xs font-body font-bold tracking-[0.16em] uppercase transition-all duration-300 ${
-              added
-                ? "bg-green-700 text-white"
-                : "bg-[var(--color-volt)] text-white hover:bg-[var(--color-obsidian)]"
-            }`}
-          >
-            {added ? "✓ Added to Cart" : "Add to Cart"}
-          </button>
+              <button
+                type="button"
+                onClick={() => toggleWishlist(productId)}
+                id="wishlist-toggle-btn"
+                aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                className={`px-4 py-4 border text-xs font-body font-bold transition-all flex items-center justify-center gap-2 ${
+                  wishlisted
+                    ? "bg-obsidian text-white border-obsidian"
+                    : "border-titanium/40 text-obsidian hover:border-obsidian"
+                }`}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill={wishlisted ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={wishlisted ? "text-volt" : ""}
+                >
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                </svg>
+              </button>
+            </div>
+          )}
 
           <div className="h-px bg-[var(--color-titanium)]/20" />
 
           {/* Specifications list */}
-          <div>
-            <h3 className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-obsidian)] mb-3">
-              Hardware Specifications
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {product.specs.map((spec, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs font-body text-[var(--color-obsidian)] opacity-85">
-                  <span className="text-[var(--color-volt)] font-bold">✓</span>
-                  {spec}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {Array.isArray(product.specs) && product.specs.length > 0 && (
+            <div>
+              <h3 className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-obsidian)] mb-3">
+                Hardware Specifications
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {product.specs.map((spec: string, i: number) => (
+                  <li key={i} className="flex items-start gap-2 text-xs font-body text-[var(--color-obsidian)] opacity-85">
+                    <span className="text-[var(--color-volt)] font-bold">✓</span>
+                    {spec}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="h-px bg-[var(--color-titanium)]/20" />
 

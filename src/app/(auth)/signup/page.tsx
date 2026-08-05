@@ -102,8 +102,8 @@ export default function SignupPage() {
       ) : (
         <>
           {error && (
-            <div className="mb-5 px-4 py-3 border-l-2 border-[var(--color-cinnabar)] bg-[var(--color-cinnabar)] bg-opacity-5">
-              <p className="text-sm font-body text-[var(--color-cinnabar)]">{error}</p>
+            <div className="mb-5 p-4 border-l-4 border-red-600 bg-red-50 rounded-r-xs shadow-xs">
+              <p className="text-sm font-body font-semibold text-red-700">{error}</p>
             </div>
           )}
 

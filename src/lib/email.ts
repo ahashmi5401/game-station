@@ -285,3 +285,178 @@ export async function sendPasswordResetEmail({
     html,
   });
 }
+
+interface SendBackInStockEmailOptions {
+  email: string;
+  name: string;
+  product: {
+    name: string;
+    slug: string;
+    price: number;
+    image?: string;
+  };
+}
+
+export async function sendBackInStockEmail({
+  email,
+  name,
+  product,
+}: SendBackInStockEmailOptions) {
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const productUrl = `${baseUrl}/products/${product.slug}`;
+  const formattedPrice = `Rs ${product.price.toLocaleString("en-PK")}`;
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${product.name} is back in stock!</title>
+      <style>
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+          background-color: #0d0d0d;
+          color: #e5e5e5;
+          margin: 0;
+          padding: 0;
+        }
+        .container {
+          max-width: 560px;
+          margin: 40px auto;
+          background-color: #141414;
+          border: 1px solid #2a2a2a;
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+        }
+        .header {
+          padding: 32px 32px 20px 32px;
+          text-align: center;
+          border-bottom: 1px solid #222222;
+        }
+        .logo {
+          font-size: 26px;
+          font-weight: 700;
+          letter-spacing: 2px;
+          color: #ffffff;
+          text-transform: uppercase;
+          font-style: italic;
+        }
+        .content {
+          padding: 32px;
+          text-align: left;
+        }
+        .product-card {
+          background-color: #1b263b;
+          border: 1px solid #2b2f38;
+          border-radius: 6px;
+          padding: 20px;
+          margin: 24px 0;
+          text-align: center;
+        }
+        .product-img {
+          width: 100%;
+          max-width: 280px;
+          height: auto;
+          border-radius: 4px;
+          margin-bottom: 16px;
+        }
+        .product-name {
+          font-size: 18px;
+          font-weight: 700;
+          color: #ffffff;
+          margin: 8px 0;
+          text-transform: uppercase;
+        }
+        .product-price {
+          font-size: 20px;
+          font-weight: 700;
+          color: #e63946;
+          margin-bottom: 16px;
+        }
+        h1 {
+          font-size: 20px;
+          font-weight: 600;
+          color: #ffffff;
+          margin-top: 0;
+          margin-bottom: 16px;
+        }
+        p {
+          font-size: 14px;
+          line-height: 1.6;
+          color: #a3a3a3;
+          margin-bottom: 16px;
+        }
+        .button-wrapper {
+          text-align: center;
+          margin: 28px 0 12px 0;
+        }
+        .btn {
+          display: inline-block;
+          background-color: #e63946;
+          color: #ffffff !important;
+          font-size: 13px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 1.5px;
+          text-decoration: none;
+          padding: 14px 32px;
+          border-radius: 4px;
+        }
+        .footer {
+          padding: 24px 32px;
+          background-color: #0a0a0a;
+          border-top: 1px solid #222222;
+          font-size: 12px;
+          color: #525252;
+          text-align: center;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <div class="logo">GAME STATION</div>
+        </div>
+        <div class="content">
+          <h1>🎮 Item Back in Stock!</h1>
+          <p>Hi ${name || "Gamer"},</p>
+          <p>Great news! An item from your Game Station wishlist is back in stock and ready to ship.</p>
+          
+          <div class="product-card">
+            ${
+              product.image
+                ? `<img src="${product.image}" alt="${product.name}" class="product-img" />`
+                : ""
+            }
+            <div class="product-name">${product.name}</div>
+            <div class="product-price">${formattedPrice}</div>
+            <div class="button-wrapper">
+              <a href="${productUrl}" target="_blank" class="btn">View & Order Now</a>
+            </div>
+          </div>
+          
+          <p style="font-size: 12px; color: #666666;">
+            Stock for popular items sells out quickly. Order now to secure your hardware!
+          </p>
+        </div>
+        <div class="footer">
+          &copy; ${new Date().getFullYear()} Game Station. All rights reserved.
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL || "Game Station <onboarding@resend.dev>";
+
+  return resend.emails.send({
+    from: fromEmail,
+    to: [email],
+    subject: `🎮 ${product.name} is back in stock! — Game Station`,
+    html,
+  });
+}
+

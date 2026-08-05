@@ -8,7 +8,7 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen grid grid-cols-1 md:grid-cols-2">
+    <div className="min-h-screen pt-[64px] md:pt-[76px] grid grid-cols-1 md:grid-cols-2">
       {/* Left — brand panel */}
       <div className="hidden md:flex relative flex-col justify-between bg-[var(--color-void)] px-14 py-12 overflow-hidden">
         {/* Background image */}

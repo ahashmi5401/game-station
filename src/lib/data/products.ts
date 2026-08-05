@@ -22,6 +22,7 @@ export interface Product {
   rating?: number;
   reviewCount?: number;
   inStock: boolean;
+  stock?: number;
 }
 
 export const CATEGORIES = [
@@ -66,6 +67,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 412,
     inStock: true,
+    stock: 10,
   },
   {
     id: "2",
@@ -98,6 +100,7 @@ export const products: Product[] = [
     rating: 4.8,
     reviewCount: 328,
     inStock: true,
+    stock: 8,
   },
   {
     id: "3",
@@ -132,6 +135,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 560,
     inStock: true,
+    stock: 12,
   },
   {
     id: "4",
@@ -162,6 +166,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 184,
     inStock: true,
+    stock: 5,
   },
   {
     id: "5",
@@ -197,6 +202,7 @@ export const products: Product[] = [
     rating: 5.0,
     reviewCount: 92,
     inStock: true,
+    stock: 10,
   },
   {
     id: "6",
@@ -227,6 +233,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 310,
     inStock: true,
+    stock: 15,
   },
   {
     id: "7",
@@ -260,6 +267,7 @@ export const products: Product[] = [
     rating: 4.8,
     reviewCount: 220,
     inStock: true,
+    stock: 6,
   },
   {
     id: "8",
@@ -290,6 +298,7 @@ export const products: Product[] = [
     rating: 5.0,
     reviewCount: 140,
     inStock: true,
+    stock: 3,
   },
 ];
 
@@ -304,4 +313,8 @@ export function getFeaturedProducts(): Product[] {
 export function getProductsByCategory(category: string): Product[] {
   if (category === "All") return products;
   return products.filter((p) => p.category === category);
+}
+
+export function getProductById(id: string): Product | undefined {
+  return products.find((p) => p.id === id);
 }

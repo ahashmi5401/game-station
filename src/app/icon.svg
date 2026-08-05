@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <rect width="512" height="512" rx="100" fill="#090A0F"/>
+  <!-- Controller Body -->
+  <path d="M152 112c-14 0-25 10-27 24l-37 186c-7 35 15 71 50 81 28 8 58-5 70-32l14-31c6-14 20-24 36-24h96c16 0 30 10 36 24l14 31c12 27 42 40 70 32 35-10 57-46 50-81l-37-186c-2-14-13-24-27-24H152z" fill="#FFFFFF"/>
+  <!-- Touchpad & Middle Cutout -->
+  <path d="M180 184h152v36c0 38-31 70-70 70h-12c-39 0-70-32-70-70v-36z" fill="#090A0F"/>
+  <rect x="188" y="128" width="136" height="52" rx="6" fill="#090A0F" stroke="#FFFFFF" stroke-width="3"/>
+  <!-- D-PAD -->
+  <rect x="154" y="194" width="16" height="44" rx="4" fill="#090A0F"/>
+  <rect x="140" y="208" width="44" height="16" rx="4" fill="#090A0F"/>
+  <!-- ACTION BUTTONS -->
+  <circle cx="348" cy="190" r="11" fill="#090A0F"/>
+  <circle cx="374" cy="216" r="11" fill="#090A0F"/>
+  <circle cx="322" cy="216" r="11" fill="#090A0F"/>
+  <circle cx="348" cy="242" r="11" fill="#090A0F"/>
+  <!-- THUMBSTICKS -->
+  <circle cx="196" cy="286" r="28" fill="#090A0F" stroke="#FFFFFF" stroke-width="7"/>
+  <circle cx="196" cy="286" r="18" fill="#090A0F" stroke="#FFFFFF" stroke-width="3"/>
+  <circle cx="316" cy="286" r="28" fill="#090A0F" stroke="#FFFFFF" stroke-width="7"/>
+  <circle cx="316" cy="286" r="18" fill="#090A0F" stroke="#FFFFFF" stroke-width="3"/>
+</svg>

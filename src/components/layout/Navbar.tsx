@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useCart } from "@/hooks/useCart";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -16,6 +16,8 @@ const NAV_LINKS = [
   { label: "Retro", href: "/products?category=Retro%20%26%20Collectibles" },
 ];
 
+import { useWishlist } from "@/context/WishlistContext";
+
 export default function Navbar() {
   const pathname = usePathname();
 
@@ -26,6 +28,7 @@ export default function Navbar() {
 
   const { data: session } = useSession();
   const { totalItems, openCart } = useCart();
+  const { wishlistCount } = useWishlist();
   const count = totalItems();
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -91,48 +94,81 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop Right Actions */}
-          <div className="hidden md:flex items-center gap-5">
-            {session ? (
-              <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-4">
+            {/* Admin Panel shortcut — only for admins */}
+            {session?.user?.role === "admin" && (
+              <Link
+                href="/admin"
+                className={`text-xs font-body font-bold uppercase tracking-wider px-3.5 py-2 border transition-all duration-200 ${
+                  scrolled
+                    ? "border-[var(--color-obsidian)] text-[var(--color-obsidian)] hover:bg-[var(--color-obsidian)] hover:text-white"
+                    : "border-[var(--color-volt)] text-[var(--color-volt)] hover:bg-[var(--color-volt)] hover:text-white"
+                }`}
+              >
+                ⚙ Admin Panel
+              </Link>
+            )}
+
+            {/* Account / Sign in — hidden for admin */}
+            {session?.user?.role !== "admin" && (
+              session ? (
                 <Link
                   href="/account"
                   className={`text-xs font-body font-bold uppercase tracking-wider transition-opacity ${
-                    scrolled ? "text-obsidian" : "text-white"
+                    scrolled ? "text-[var(--color-obsidian)]" : "text-white"
                   }`}
                 >
                   Account
                 </Link>
-                <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="text-xs font-body font-bold uppercase text-slate hover:text-volt transition-colors"
+              ) : (
+                <Link
+                  href="/login"
+                  className={`text-xs font-body font-bold uppercase tracking-wider transition-opacity ${
+                    scrolled ? "text-[var(--color-obsidian)]" : "text-white"
+                  }`}
                 >
-                  Sign out
-                </button>
-              </div>
-            ) : (
+                  Sign in
+                </Link>
+              )
+            )}
+
+            {/* Wishlist — hidden for admin */}
+            {session && session.user?.role !== "admin" && (
               <Link
-                href="/login"
-                className={`text-xs font-body font-bold uppercase tracking-wider transition-opacity ${
-                  scrolled ? "text-obsidian" : "text-white"
+                href="/account/wishlist"
+                aria-label={`Wishlist — ${wishlistCount} items`}
+                title="View Wishlist"
+                className={`relative flex items-center gap-1.5 text-xs font-body font-bold tracking-widest uppercase transition-all duration-200 px-3.5 py-2 border ${
+                  scrolled
+                    ? "border-[var(--color-obsidian)] text-[var(--color-obsidian)] hover:bg-[var(--color-obsidian)] hover:text-white"
+                    : "border-white/30 text-white hover:border-white"
                 }`}
               >
-                Sign in
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                </svg>
+                <span>Wishlist</span>
+                {wishlistCount > 0 && (
+                  <span className="ml-0.5 px-1.5 py-0.5 bg-[var(--color-volt)] text-white text-[10px] font-bold">
+                    {wishlistCount}
+                  </span>
+                )}
               </Link>
             )}
 
             <button
               onClick={openCart}
               aria-label={`Cart — ${count} items`}
-              className={`relative flex items-center gap-2 text-xs font-body font-bold tracking-widest uppercase transition-colors px-3.5 py-2 border ${
+              className={`relative flex items-center gap-2 text-xs font-body font-bold tracking-widest uppercase transition-all duration-200 px-3.5 py-2 border ${
                 scrolled
-                  ? "border-obsidian text-obsidian hover:bg-obsidian hover:text-white"
+                  ? "border-[var(--color-obsidian)] text-[var(--color-obsidian)] hover:bg-[var(--color-obsidian)] hover:text-white"
                   : "border-white/30 text-white hover:border-white"
               }`}
             >
               <CartIcon />
               <span>Cart</span>
               {count > 0 && (
-                <span className={`ml-1 px-1.5 py-0.5 bg-volt text-white text-[10px] font-bold ${badgeClass}`}>
+                <span className={`ml-1 px-1.5 py-0.5 bg-[var(--color-volt)] text-white text-[10px] font-bold ${badgeClass}`}>
                   {count}
                 </span>
               )}
@@ -140,7 +176,21 @@ export default function Navbar() {
           </div>
 
           {/* Mobile hamburger */}
-          <div className="flex md:hidden items-center gap-4">
+          <div className="flex md:hidden items-center gap-3">
+            {/* Mobile Wishlist — only when logged in */}
+            {session && (
+              <Link href="/account/wishlist" aria-label={`Wishlist — ${wishlistCount} items`} className="relative p-1">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                </svg>
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-volt text-white text-[10px] flex items-center justify-center font-bold">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+            )}
+
             <button onClick={openCart} aria-label={`Cart — ${count} items`} className="relative p-1">
               <CartIcon />
               {count > 0 && (

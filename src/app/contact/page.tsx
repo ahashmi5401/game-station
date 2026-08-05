@@ -8,6 +8,17 @@ export default function ContactPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923000000000";
+    const cleanPhone = phone.replace(/\D/g, "");
+    
+    const whatsappMsg = `*New Contact Inquiry - Game Station*\n\n` +
+      `*Name:* ${form.name}\n` +
+      `*Email:* ${form.email}\n` +
+      `*Subject:* ${form.subject}\n\n` +
+      `*Message:*\n${form.message}`;
+
+    const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsappMsg)}`;
+    window.open(url, "_blank");
     setSubmitted(true);
   }
 
@@ -27,10 +38,10 @@ export default function ContactPage() {
         </div>
 
         {submitted ? (
-          <div className="bg-[var(--color-void)] text-[var(--color-dust)] p-10 max-w-[600px]">
-            <h2 className="font-display text-3xl italic mb-4">Message Received.</h2>
-            <p className="font-body text-sm opacity-80 leading-relaxed">
-              Thank you for reaching out. A member of our client care team will respond to <strong className="text-white">{form.email}</strong> within 24 hours.
+          <div className="bg-[var(--color-obsidian)] text-white p-10 max-w-[600px] border border-[var(--color-titanium)]/20 shadow-lg">
+            <h2 className="font-display text-3xl font-bold uppercase text-[var(--color-volt)] mb-4">Message Redirected to WhatsApp</h2>
+            <p className="font-body text-sm opacity-90 leading-relaxed">
+              Thank you for reaching out! A member of our client care team will respond to you via <strong className="text-[var(--color-volt)]">WhatsApp</strong> shortly.
             </p>
           </div>
         ) : (

@@ -1,11 +1,81 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/mongoose";
 import Product from "@/lib/models/Product";
+import Wishlist from "@/lib/models/Wishlist";
+import User from "@/lib/models/User";
 import cloudinary from "@/lib/cloudinary";
+import { sendBackInStockEmail } from "@/lib/email";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
+}
+
+async function handleRestockNotifications(
+  productId: string,
+  oldStock: number,
+  newStock: number,
+  updatedProduct: any
+) {
+  try {
+    if (newStock <= 0) {
+      await Wishlist.updateMany({ productId }, { $set: { notified: false } });
+    } else if (oldStock <= 0 && newStock > 0) {
+      if (!User) console.log("User model registered");
+
+      const wishlistEntries = await Wishlist.find({
+        productId,
+        notifyOnRestock: true,
+        notified: false,
+      }).populate("userId");
+
+      const notifiedIds: string[] = [];
+
+      for (const entry of wishlistEntries) {
+        const user = entry.userId as any;
+        if (user && user.email) {
+          try {
+            await sendBackInStockEmail({
+              email: user.email,
+              name: user.name || "Gamer",
+              product: {
+                name: updatedProduct.name,
+                slug: updatedProduct.slug,
+                price: updatedProduct.price,
+                image: updatedProduct.images?.[0]?.url || "",
+              },
+            });
+            notifiedIds.push(entry._id.toString());
+          } catch (err) {
+            console.error(`[BACK_IN_STOCK_EMAIL_FAILED] for ${user.email}`, err);
+          }
+        }
+      }
+
+      if (notifiedIds.length > 0) {
+        await Wishlist.updateMany(
+          { _id: { $in: notifiedIds } },
+          { $set: { notified: true } }
+        );
+        console.log(`[BACK_IN_STOCK_NOTIFIED] Notified ${notifiedIds.length} user(s) for ${updatedProduct.name}`);
+      }
+    }
+  } catch (error) {
+    console.error("[RESTOCK_NOTIFICATION_ERROR]", error);
+  }
+}
+
+function slugify(text: string): string {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-") // Replace spaces with -
+    .replace(/[^\w\-]+/g, "") // Remove all non-word chars
+    .replace(/\-\-+/g, "-") // Replace multiple - with single -
+    .replace(/^-+/, "") // Trim - from start
+    .replace(/-+$/, ""); // Trim - from end
 }
 
 export async function GET(req: NextRequest, { params }: RouteParams) {
@@ -16,6 +86,10 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     }
 
     const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid product ID format" }, { status: 400 });
+    }
+
     await connectDB();
 
     const product = await Product.findById(id);
@@ -38,6 +112,10 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     }
 
     const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid product ID format" }, { status: 400 });
+    }
+
     await connectDB();
     const body = await req.json();
 
@@ -45,6 +123,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     if (!existingProduct) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+
+    const oldStock = existingProduct.stock ?? 0;
 
     // Check for removed Cloudinary images and destroy them
     const oldImages = existingProduct.images || [];
@@ -62,12 +142,25 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       }
     }
 
+    // Auto-generate slug if cleared/empty, or use provided slug
+    let slug = body.slug && typeof body.slug === "string" && body.slug.trim() !== ""
+      ? slugify(body.slug)
+      : slugify(body.name || existingProduct.name || "product");
+
+    // Check for slug collision with other products
+    const existingWithSlug = await Product.findOne({ slug, _id: { $ne: id } });
+    if (existingWithSlug) {
+      slug = `${slug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    const badgeValue = body.badge && typeof body.badge === "string" && body.badge.trim() !== "" ? body.badge : null;
+
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
       {
         $set: {
           name: body.name,
-          slug: body.slug,
+          slug,
           category: body.category,
           platform: body.platform,
           price: Number(body.price),
@@ -80,15 +173,29 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
           specs: body.specs || [],
           stock: Number(body.stock),
           featured: Boolean(body.featured),
-          badge: body.badge || null,
+          badge: badgeValue,
         },
       },
       { new: true, runValidators: true }
     );
 
+    if (updatedProduct) {
+      const newStock = updatedProduct.stock ?? 0;
+      await handleRestockNotifications(id, oldStock, newStock, updatedProduct);
+    }
+
     return NextResponse.json({ message: "Product updated successfully", product: updatedProduct });
-  } catch (error) {
+  } catch (error: any) {
     console.error("[ADMIN_PRODUCT_PUT_ERROR]", error);
+    if (error?.code === 11000 || error?.name === "MongoServerError") {
+      return NextResponse.json(
+        { error: "This URL slug is already used by another product. Please choose a different one." },
+        { status: 400 }
+      );
+    }
+    if (error?.name === "ValidationError") {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     const message = error instanceof Error ? error.message : "Failed to update product";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -102,22 +209,59 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
     }
 
     const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid product ID format" }, { status: 400 });
+    }
+
     await connectDB();
     const body = await req.json();
+
+    const existingProduct = await Product.findById(id);
+    if (!existingProduct) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    const oldStock = existingProduct.stock ?? 0;
+
+    if (body.badge !== undefined) {
+      body.badge = body.badge && typeof body.badge === "string" && body.badge.trim() !== "" ? body.badge : null;
+    }
+
+    if (body.slug !== undefined) {
+      if (typeof body.slug === "string" && body.slug.trim() !== "") {
+        body.slug = slugify(body.slug);
+      } else {
+        body.slug = slugify(body.name || existingProduct.name || "product");
+      }
+      const existingWithSlug = await Product.findOne({ slug: body.slug, _id: { $ne: id } });
+      if (existingWithSlug) {
+        body.slug = `${body.slug}-${Date.now().toString().slice(-4)}`;
+      }
+    }
 
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
       { $set: body },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
-    if (!updatedProduct) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    if (updatedProduct) {
+      const newStock = updatedProduct.stock ?? 0;
+      await handleRestockNotifications(id, oldStock, newStock, updatedProduct);
     }
 
     return NextResponse.json({ message: "Product updated", product: updatedProduct });
-  } catch (error) {
+  } catch (error: any) {
     console.error("[ADMIN_PRODUCT_PATCH_ERROR]", error);
+    if (error?.code === 11000 || error?.name === "MongoServerError") {
+      return NextResponse.json(
+        { error: "This URL slug is already used by another product. Please choose a different one." },
+        { status: 400 }
+      );
+    }
+    if (error?.name === "ValidationError") {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
   }
 }
@@ -130,6 +274,10 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     }
 
     const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid product ID format" }, { status: 400 });
+    }
+
     await connectDB();
 
     const product = await Product.findById(id);
@@ -159,3 +307,4 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
   }
 }
+

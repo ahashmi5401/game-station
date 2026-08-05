@@ -69,7 +69,7 @@ export default function Footer() {
                 />
                 <button
                   type="submit"
-                  className="px-5 py-3 bg-[var(--color-volt)] text-white text-xs font-body font-bold tracking-widest uppercase hover:bg-opacity-90 transition-opacity"
+                  className="px-5 py-3 bg-[var(--color-volt)] text-white text-xs font-body font-bold tracking-widest uppercase hover:opacity-90 transition-opacity"
                 >
                   Join
                 </button>

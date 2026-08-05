@@ -1,10 +1,34 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { getFeaturedProducts } from "@/lib/data/products";
 import { formatPKR } from "@/lib/currency";
 
+function getImgUrl(p: any): string {
+  if (!p || !p.images || p.images.length === 0) return "/game-station-logo.jpg";
+  const img = p.images[0];
+  return typeof img === "string" ? img : img.url || "/game-station-logo.jpg";
+}
+
 export default function FeaturedGrid() {
-  const products = getFeaturedProducts();
+  const [products, setProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    async function loadFeatured() {
+      try {
+        const res = await fetch("/api/products?featured=true");
+        if (res.ok) {
+          const data = await res.json();
+          setProducts(data.products || []);
+        }
+      } catch (err) {
+        console.error("Failed to load featured products:", err);
+      }
+    }
+    loadFeatured();
+  }, []);
+
   const [first, second, third, fourth] = products;
 
   return (
@@ -37,7 +61,7 @@ export default function FeaturedGrid() {
             >
               <div className="product-img-wrap relative aspect-[16/10] w-full bg-[var(--color-platinum)] mb-4 overflow-hidden">
                 <Image
-                  src={first.images[0]}
+                  src={getImgUrl(first)}
                   alt={first.name}
                   fill
                   className="object-cover"
@@ -80,7 +104,7 @@ export default function FeaturedGrid() {
                 <Link href={`/products/${second.slug}`} className="group bg-white border border-[var(--color-titanium)]/20 p-3.5 flex flex-col justify-between hover:border-[var(--color-obsidian)] transition-colors">
                   <div className="product-img-wrap relative aspect-square w-full bg-[var(--color-platinum)] mb-3 overflow-hidden">
                     <Image
-                      src={second.images[0]}
+                      src={getImgUrl(second)}
                       alt={second.name}
                       fill
                       className="object-cover"
@@ -104,7 +128,7 @@ export default function FeaturedGrid() {
                 <Link href={`/products/${third.slug}`} className="group bg-white border border-[var(--color-titanium)]/20 p-3.5 flex flex-col justify-between hover:border-[var(--color-obsidian)] transition-colors">
                   <div className="product-img-wrap relative aspect-square w-full bg-[var(--color-platinum)] mb-3 overflow-hidden">
                     <Image
-                      src={third.images[0]}
+                      src={getImgUrl(third)}
                       alt={third.name}
                       fill
                       className="object-cover"
@@ -131,7 +155,7 @@ export default function FeaturedGrid() {
               <Link href={`/products/${fourth.slug}`} className="group bg-white border border-[var(--color-titanium)]/20 p-4 flex flex-col justify-between hover:border-[var(--color-obsidian)] transition-colors flex-1">
                 <div className="product-img-wrap relative aspect-[16/9] w-full bg-[var(--color-platinum)] mb-3 overflow-hidden">
                   <Image
-                    src={fourth.images[0]}
+                    src={getImgUrl(fourth)}
                     alt={fourth.name}
                     fill
                     className="object-cover"

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
 
 interface AdminSidebarProps {
   userName?: string | null;
@@ -112,12 +111,13 @@ export default function AdminSidebar({ userName }: AdminSidebarProps) {
                 <span>↗</span> Back to Storefront
               </Link>
 
-              <button
-                onClick={() => signOut({ callbackUrl: "/login" })}
-                className="w-full text-left text-xs font-body font-bold uppercase text-[var(--color-volt)] hover:underline py-1"
+              <Link
+                href="/account"
+                onClick={() => setMobileOpen(false)}
+                className="text-xs font-body text-[var(--color-slate)] hover:text-white transition-colors flex items-center gap-2"
               >
-                Sign Out ({userName || "Admin"})
-              </button>
+                <span>👤</span> My Account
+              </Link>
             </div>
           </div>
         )}
@@ -172,12 +172,12 @@ export default function AdminSidebar({ userName }: AdminSidebarProps) {
             <span>↗</span> Back to Storefront
           </Link>
 
-          <button
-            onClick={() => signOut({ callbackUrl: "/login" })}
-            className="w-full text-left text-xs font-body font-bold uppercase text-[var(--color-volt)] hover:underline py-1"
+          <Link
+            href="/account"
+            className="text-xs font-body text-[var(--color-slate)] hover:text-white transition-colors flex items-center gap-2"
           >
-            Sign Out ({userName || "Admin"})
-          </button>
+            <span>👤</span> My Account
+          </Link>
         </div>
       </aside>
     </>

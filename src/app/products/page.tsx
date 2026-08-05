@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, Suspense, useEffect } from "react";
-import { products, CATEGORIES, PLATFORMS } from "@/lib/data/products";
+import { useState, Suspense, useEffect } from "react";
+import { CATEGORIES, PLATFORMS } from "@/lib/data/products";
 import ProductCard from "@/components/product/ProductCard";
 import { useSearchParams } from "next/navigation";
 
@@ -38,6 +38,9 @@ function ProductsContent() {
   const [sort, setSort] = useState("featured");
   const [filterOpen, setFilterOpen] = useState(false);
 
+  const [productsList, setProductsList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     setActiveCategory(categoryFromUrl);
   }, [categoryFromUrl]);
@@ -46,28 +49,27 @@ function ProductsContent() {
     setActivePlatform(platformFromUrl);
   }, [platformFromUrl]);
 
-  const filtered = useMemo(() => {
-    let list = [...products];
-    if (activeCategory !== "All")
-      list = list.filter((p) => p.category === activeCategory);
-    if (activePlatform !== "All")
-      list = list.filter((p) => p.platform === activePlatform);
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams();
+        if (activeCategory !== "All") params.set("category", activeCategory);
+        if (activePlatform !== "All") params.set("platform", activePlatform);
+        if (sort) params.set("sort", sort);
 
-    switch (sort) {
-      case "price-asc":
-        list.sort((a, b) => a.price - b.price);
-        break;
-      case "price-desc":
-        list.sort((a, b) => b.price - a.price);
-        break;
-      case "rating":
-        list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        break;
-      case "featured":
-        list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-        break;
+        const res = await fetch(`/api/products?${params.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          setProductsList(data.products || []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch products:", err);
+      } finally {
+        setLoading(false);
+      }
     }
-    return list;
+    loadProducts();
   }, [activeCategory, activePlatform, sort]);
 
   return (
@@ -82,7 +84,7 @@ function ProductsContent() {
             {activeCategory === "All" ? "Consoles & Gaming Hardware" : activeCategory}
           </h1>
           <p className="font-body text-sm text-[var(--color-slate)] mt-2 font-medium">
-            Showing {filtered.length} verified products
+            Showing {productsList.length} verified products
           </p>
         </div>
       </div>
@@ -137,7 +139,7 @@ function ProductsContent() {
             </div>
           </div>
 
-          {/* Platform Filters — responsive flex wrap on desktop/tablet, smooth scroll without raw scrollbars on mobile */}
+          {/* Platform Filters */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t border-[var(--color-titanium)]/10">
             <span className="text-xs font-body font-bold tracking-wider uppercase text-[var(--color-slate)] shrink-0">
               Platform:
@@ -158,7 +160,6 @@ function ProductsContent() {
                   </button>
                 ))}
               </div>
-              {/* Subtle right gradient fade for mobile scroll signaling */}
               <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--color-platinum)] to-transparent sm:hidden" />
             </div>
           </div>
@@ -187,7 +188,13 @@ function ProductsContent() {
         )}
 
         {/* Grid */}
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="py-24 text-center">
+            <p className="font-display text-xl font-bold uppercase text-[var(--color-slate)]">
+              Updating hardware list…
+            </p>
+          </div>
+        ) : productsList.length === 0 ? (
           <div className="py-24 text-center">
             <h3 className="font-display text-2xl font-bold uppercase text-[var(--color-obsidian)]">
               No Hardware Found Matching Criteria.
@@ -204,8 +211,8 @@ function ProductsContent() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-10">
-            {filtered.map((product, i) => (
-              <ProductCard key={product.id} product={product} priority={i < 4} />
+            {productsList.map((product, i) => (
+              <ProductCard key={product._id || product.id} product={product} priority={i < 4} />
             ))}
           </div>
         )}

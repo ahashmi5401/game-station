@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { getProductById } from "@/lib/data/products";
 
 export interface CartItem {
   id: string;
@@ -35,6 +36,11 @@ export const useCart = create<CartStore>()(
       isOpen: false,
 
       addItem: (newItem) => {
+        const product = getProductById(newItem.productId);
+        if (product && (product.stock !== undefined ? product.stock <= 0 : !product.inStock)) {
+          return;
+        }
+
         const items = get().items;
         const existingIndex = items.findIndex(
           (i) =>
@@ -45,7 +51,9 @@ export const useCart = create<CartStore>()(
 
         if (existingIndex >= 0) {
           const updated = [...items];
-          updated[existingIndex].quantity += newItem.quantity;
+          const currentQty = updated[existingIndex].quantity;
+          const maxStock = product?.stock !== undefined ? product.stock : Infinity;
+          updated[existingIndex].quantity = Math.min(maxStock, currentQty + newItem.quantity);
           set({ items: updated, isOpen: true });
         } else {
           const id = `${newItem.productId}-${newItem.condition}-${newItem.edition || "std"}-${Date.now()}`;

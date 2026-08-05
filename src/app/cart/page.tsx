@@ -147,7 +147,7 @@ export default function CartPage() {
                   Free shipping on orders over {formatPKR(15000)}
                 </p>
               )}
-              <div className="h-px bg-white bg-opacity-10 my-2" />
+              <div className="h-px bg-white/10 my-2" />
               <div className="flex justify-between text-[var(--color-dust)] font-medium text-base">
                 <span>Total</span>
                 <span>{formatPKR(total)}</span>
@@ -157,7 +157,7 @@ export default function CartPage() {
             <button
               onClick={handleCheckout}
               disabled={items.length === 0}
-              className="w-full py-4 mt-8 bg-[var(--color-cinnabar)] text-white text-xs font-body tracking-widest uppercase text-center hover:bg-opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-4 mt-8 bg-[var(--color-cinnabar)] text-white text-xs font-body tracking-widest uppercase text-center hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>

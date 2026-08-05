@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   description:
     "Game Station is your destination for next-gen consoles, physical game titles, controllers, and certified pre-owned retro hardware.",
   keywords: ["gaming", "consoles", "ps5", "xbox", "nintendo switch", "retro games", "controllers", "game station"],
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
   openGraph: {
     title: "GAME STATION — Consoles, Games & Hardware",
     description:

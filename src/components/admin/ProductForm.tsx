@@ -73,7 +73,7 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
     specs: initialData?.specs ? initialData.specs.join("\n") : "",
     stock: initialData?.stock !== undefined ? String(initialData.stock) : "10",
     featured: initialData?.featured || false,
-    badge: initialData?.badge || "In Stock",
+    badge: initialData?.badge || "",
   });
 
   function updateField<K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) {
@@ -140,7 +140,7 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
         specs: specsList,
         stock: Number(form.stock || 0),
         featured: form.featured,
-        badge: form.badge || null,
+        badge: form.badge ? form.badge : null,
       };
 
       const url = isEditing
@@ -302,6 +302,7 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
             onChange={(e) => updateField("badge", e.target.value)}
             className="w-full px-4 py-2.5 bg-[var(--color-platinum)] border border-[var(--color-titanium)]/30 text-xs font-body text-[var(--color-obsidian)] outline-none cursor-pointer"
           >
+            <option value="">No Badge</option>
             <option value="In Stock">In Stock</option>
             <option value="Low Stock">Low Stock</option>
             <option value="Top Seller">Top Seller</option>

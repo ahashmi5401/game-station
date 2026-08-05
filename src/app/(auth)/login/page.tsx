@@ -130,14 +130,14 @@ function LoginForm() {
       </div>
 
       {error && (
-        <div className="mb-5 p-4 border-l-2 border-[var(--color-cinnabar)] bg-[var(--color-cinnabar)] bg-opacity-5 flex flex-col gap-3">
-          <p className="text-sm font-body text-[var(--color-cinnabar)]">{error}</p>
+        <div className="mb-5 p-4 border-l-4 border-red-600 bg-red-50 flex flex-col gap-2 rounded-r-xs shadow-xs">
+          <p className="text-sm font-body font-semibold text-red-700">{error}</p>
           {isUnverified && (
             <button
               type="button"
               onClick={handleResendVerification}
               disabled={resendLoading}
-              className="text-xs font-body text-[var(--color-void)] underline hover:text-[var(--color-cinnabar)] text-left transition-colors font-medium"
+              className="text-xs font-body text-red-900 underline hover:text-red-700 text-left transition-colors font-semibold mt-1"
             >
               {resendLoading ? "Sending link…" : "Resend verification email"}
             </button>
