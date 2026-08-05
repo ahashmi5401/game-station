@@ -10,6 +10,9 @@ export interface IUser extends Document {
   verificationToken?: string | null;
   verificationTokenExpires?: Date | null;
   lastVerificationSentAt?: Date | null;
+  resetPasswordToken?: string | null;
+  resetPasswordTokenExpires?: Date | null;
+  lastResetPasswordSentAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -56,6 +59,19 @@ const UserSchema = new Schema<IUser>(
       default: null,
     },
     lastVerificationSentAt: {
+      type: Date,
+      default: null,
+    },
+    resetPasswordToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordTokenExpires: {
+      type: Date,
+      default: null,
+    },
+    lastResetPasswordSentAt: {
       type: Date,
       default: null,
     },

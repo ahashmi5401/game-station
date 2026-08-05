@@ -159,7 +159,7 @@ function VerifyEmailContent() {
           </p>
           <Link
             href="/login"
-            className="w-full py-4 mt-4 bg-obsidian text-platinum text-xs font-body tracking-widest uppercase hover:bg-cobalt transition-colors"
+            className="w-full py-4 mt-4 bg-obsidian text-platinum text-xs font-body tracking-widest uppercase hover:bg-cobalt transition-colors block text-center"
           >
             Sign In Now
           </Link>

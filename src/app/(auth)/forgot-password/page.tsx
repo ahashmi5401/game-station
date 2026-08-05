@@ -7,15 +7,32 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    // Stub: in production, call /api/auth/forgot-password
-    setTimeout(() => {
+    setError("");
+
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok && res.status !== 200) {
+        setError(data.error || "Something went wrong. Please try again.");
+      } else {
+        setSubmitted(true);
+      }
+    } catch {
+      setError("Unable to connect. Please check your internet and try again.");
+    } finally {
       setLoading(false);
-      setSubmitted(true);
-    }, 1000);
+    }
   }
 
   return (
@@ -46,7 +63,7 @@ export default function ForgotPasswordPage() {
           <p className="font-body text-xs text-[var(--color-umber)] opacity-60 mt-2">
             Didn&apos;t receive it?{" "}
             <button
-              onClick={() => setSubmitted(false)}
+              onClick={() => { setSubmitted(false); setError(""); }}
               className="underline hover:text-[var(--color-void)] transition-colors"
             >
               Try again
@@ -63,6 +80,12 @@ export default function ForgotPasswordPage() {
               Enter your email and we&apos;ll send a link to reset your password.
             </p>
           </div>
+
+          {error && (
+            <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-sm font-body text-red-700">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">

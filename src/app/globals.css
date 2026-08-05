@@ -8,6 +8,14 @@
   --color-cobalt: #1B263B;
   --color-titanium: #2B2F38;
 
+  /* Aliases — used across auth, contact, cart, account, and FAQ pages */
+  --color-void: #090A0F;       /* same as obsidian */
+  --color-abyss: #1B263B;      /* same as cobalt   */
+  --color-umber: #6C7A89;      /* same as slate    */
+  --color-ash: #2B2F38;        /* same as titanium */
+  --color-cinnabar: #E63946;   /* same as volt     */
+  --color-dust: #F0F3F6;       /* same as platinum */
+
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
   --font-body: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
 }
