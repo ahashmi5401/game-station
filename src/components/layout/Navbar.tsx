@@ -6,7 +6,12 @@ import { useSession } from "next-auth/react";
 import { useCart } from "@/hooks/useCart";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import MobileDrawer from "./MobileDrawer";
+import dynamic from "next/dynamic";
+import { useWishlist } from "@/context/WishlistContext";
+
+const MobileDrawer = dynamic(() => import("./MobileDrawer"), {
+  loading: () => null,
+});
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -15,8 +20,6 @@ const NAV_LINKS = [
   { label: "Controllers & Audio", href: "/products?category=Controllers%20%26%20Audio" },
   { label: "Retro", href: "/products?category=Retro%20%26%20Collectibles" },
 ];
-
-import { useWishlist } from "@/context/WishlistContext";
 
 export default function Navbar() {
   const pathname = usePathname();

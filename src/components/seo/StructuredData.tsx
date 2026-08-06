@@ -16,8 +16,8 @@ export function OrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Game Station",
-    url: "https://gamestation.pk",
-    logo: "https://gamestation.pk/game-station-logo.jpg",
+    url: "https://game-station-a5h2.vercel.app",
+    logo: "https://game-station-a5h2.vercel.app/game-station-logo.jpg",
     description: "Game Station is Pakistan's premier gaming retailer, offering certified pre-owned and new gaming consoles, physical games, controllers, and retro hardware in Karachi.",
     address: {
       "@type": "PostalAddress",
@@ -28,12 +28,12 @@ export function OrganizationSchema() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+92-300-0000000",
+      telephone: "+92 336 2436704",
       contactType: "customer service",
       areaServed: "PK",
       availableLanguage: ["en", "ur"],
     },
-    telephone: "+92-300-0000000",
+    telephone: "+92 336 2436704",
     sameAs: [
       "https://www.facebook.com/gamestation.pk",
       "https://www.instagram.com/gamestation.pk",
@@ -49,9 +49,9 @@ export function LocalBusinessSchema() {
     "@context": "https://schema.org",
     "@type": "ElectronicsStore",
     name: "Game Station",
-    image: "https://gamestation.pk/game-station-logo.jpg",
-    url: "https://gamestation.pk",
-    telephone: "+92-300-0000000",
+    image: "https://game-station-a5h2.vercel.app/game-station-logo.jpg",
+    url: "https://game-station-a5h2.vercel.app",
+    telephone: "+92 336 2436704",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Plot A 1956, Gulzar-e-Hijri Block 1/1, Metrovil Colony",
@@ -107,7 +107,7 @@ export function ProductSchema({ product }: { product: any }) {
     },
     offers: {
       "@type": "Offer",
-      url: `https://gamestation.pk/products/${product.slug}`,
+      url: `https://game-station-a5h2.vercel.app/products/${product.slug}`,
       priceCurrency: "PKR",
       price: price,
       availability: stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",

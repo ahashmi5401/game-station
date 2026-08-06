@@ -1,11 +1,33 @@
-import Hero from "@/components/home/Hero";
-import MarqueeTicker from "@/components/home/MarqueeTicker";
-import FeaturedGrid from "@/components/home/FeaturedGrid";
-import BrandStory from "@/components/home/BrandStory";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { OrganizationSchema, LocalBusinessSchema } from "@/components/seo/StructuredData";
+import Hero from "@/components/home/Hero";
+
+const MarqueeTicker = dynamic(() => import("@/components/home/MarqueeTicker"), {
+  loading: () => null,
+});
+
+const FeaturedGrid = dynamic(() => import("@/components/home/FeaturedGrid"), {
+  loading: () => (
+    <div className="bg-[var(--color-platinum)] min-h-[300px] flex items-center justify-center">
+      <div className="font-display text-xl font-bold uppercase text-[var(--color-slate)]">
+        Loading featured products...
+      </div>
+    </div>
+  ),
+});
+
+const BrandStory = dynamic(() => import("@/components/home/BrandStory"), {
+  loading: () => (
+    <div className="bg-[var(--color-platinum)] min-h-[300px] flex items-center justify-center">
+      <div className="font-display text-xl font-bold uppercase text-[var(--color-slate)]">
+        Loading...
+      </div>
+    </div>
+  ),
+});
 
 export const metadata: Metadata = {
   title: "Buy PS5, Xbox & Nintendo Switch in Karachi | Game Station",
@@ -69,6 +91,8 @@ export default function HomePage() {
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                   sizes="(max-width: 768px) 50vw, 25vw"
+                  quality={75}
+                  loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-obsidian)]/80 via-[var(--color-obsidian)]/20 to-transparent group-hover:via-[var(--color-obsidian)]/40 transition-all duration-300" />
                 <div className="absolute bottom-0 left-0 p-4">

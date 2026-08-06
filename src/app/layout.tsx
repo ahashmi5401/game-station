@@ -11,6 +11,7 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
+  preload: true,
 });
 
 const dmSans = DM_Sans({
@@ -18,6 +19,7 @@ const dmSans = DM_Sans({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-dm-sans",
   display: "swap",
+  preload: true,
 });
 
 export const metadata: Metadata = {
@@ -38,7 +40,7 @@ export const metadata: Metadata = {
     description:
       "Buy PS5, Xbox Series X, Nintendo Switch and gaming consoles in Karachi, Pakistan. Certified pre-owned hardware, physical games, controllers with nationwide shipping.",
     type: "website",
-    url: "https://gamestation.pk",
+    url: "https://game-station-a5h2.vercel.app",
     siteName: "Game Station",
     images: [
       {
@@ -70,6 +72,9 @@ export const metadata: Metadata = {
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,
   },
+  other: {
+    'x-dns-prefetch-control': 'on',
+  },
 };
 
 export default function RootLayout({
@@ -83,6 +88,11 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${dmSans.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="preconnect" href="https://plus.unsplash.com" />
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+      </head>
       <body className="antialiased" suppressHydrationWarning>
         <Providers>
           <Navbar />

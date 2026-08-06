@@ -56,7 +56,7 @@ export const products: Product[] = [
       "Ultra HD Blu-ray Disc Drive Included",
       "4K 120Hz Output with HDR Support",
       "Includes DualSense Wireless Controller",
-      "Official 1-Year Manufacturer Warranty",
+      "15-Day Checking Warranty",
     ],
     variants: {
       editions: ["Disc Edition", "Digital Edition"],
@@ -187,7 +187,7 @@ export const products: Product[] = [
       "Scratch-Resistant Glass Screen Lens",
       "Tested & Certified Hardware",
       "Includes 2x AA Batteries",
-      "6-Month Game Station Warranty",
+      "15-Day Checking Warranty",
     ],
     variants: {
       colors: [
@@ -288,7 +288,7 @@ export const products: Product[] = [
       "Includes Original DualShock 2 Controller",
       "AV Cable & Power Supply Included",
       "8MB Memory Card Included",
-      "1-Year Game Station Warranty",
+      "15-Day Checking Warranty",
     ],
     variants: {
       conditions: ["Refurbished", "Pre-Owned"],

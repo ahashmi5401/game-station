@@ -75,7 +75,7 @@ export default function AboutPage() {
               </p>
               <p className="font-body text-sm text-[var(--color-obsidian)] opacity-85 leading-relaxed">
                 <strong>Hours:</strong> Daily 3:00 PM – 11:00 PM<br />
-                <strong>Phone:</strong> +92-300-0000000
+                <strong>Phone:</strong> +92 336 2436704
               </p>
             </div>
             <div className="aspect-video overflow-hidden rounded-lg">

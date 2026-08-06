@@ -18,7 +18,7 @@ Game Station is a gaming retailer based in Karachi, Pakistan, specializing in ne
 - **Retro Hardware**: PS1, PS2, Game Boy, GameCube, and other classic consoles (restored and certified)
 
 ## Product Conditions
-- **Brand New**: Sealed in original packaging with manufacturer warranty
+- **Brand New**: Sealed in original packaging with 15-Day Checking Warranty
 - **Refurbished**: Professionally restored to factory specifications with new components where needed
 - **Pre-Owned**: Used but thoroughly tested and certified for full functionality
 
@@ -33,7 +33,7 @@ All pre-owned and refurbished hardware undergoes a rigorous "Tested, Cleaned & C
 
 ## Services
 - Nationwide shipping across Pakistan
-- 7-day testing guarantee on all hardware
+- 15-Day Checking Warranty on all hardware
 - Console restoration and repair
 - Hardware certification services
 
@@ -41,18 +41,18 @@ All pre-owned and refurbished hardware undergoes a rigorous "Tested, Cleaned & C
 **Physical Store**: Plot A 1956, Gulzar-e-Hijri Block 1/1, Metrovil Colony, Karachi, 75330, Pakistan
 
 ## Contact
-- **Phone**: +92-300-0000000
-- **Website**: https://gamestation.pk
+- **Phone**: +92 336 2436704
+- **Website**: https://game-station-a5h2.vercel.app
 - **WhatsApp**: Available for customer inquiries
 
 ## Key Pages
-- **Products Catalog**: https://gamestation.pk/products - Browse all gaming consoles, games, and hardware
-- **Consoles Category**: https://gamestation.pk/products?category=Consoles - PS5, Xbox, Nintendo Switch
-- **Games Category**: https://gamestation.pk/products?category=Games - Physical game titles
-- **Retro Hardware**: https://gamestation.pk/products?category=Retro%20%26%20Collectibles - Classic gaming consoles
-- **About**: https://gamestation.pk/about - Company mission and testing process
-- **FAQ**: https://gamestation.pk/faq - Common questions about products, shipping, and warranties
-- **Contact**: https://gamestation.pk/contact - Get in touch with our team
+- **Products Catalog**: https://game-station-a5h2.vercel.app/products - Browse all gaming consoles, games, and hardware
+- **Consoles Category**: https://game-station-a5h2.vercel.app/products?category=Consoles - PS5, Xbox, Nintendo Switch
+- **Games Category**: https://game-station-a5h2.vercel.app/products?category=Games - Physical game titles
+- **Retro Hardware**: https://game-station-a5h2.vercel.app/products?category=Retro%20%26%20Collectibles - Classic gaming consoles
+- **About**: https://game-station-a5h2.vercel.app/about - Company mission and testing process
+- **FAQ**: https://game-station-a5h2.vercel.app/faq - Common questions about products, shipping, and warranties
+- **Contact**: https://game-station-a5h2.vercel.app/contact - Get in touch with our team
 
 ## Pricing Information
 - Price range: PKR 5,000 - PKR 150,000

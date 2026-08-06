@@ -67,9 +67,9 @@ export default function ProductDetailContent({ product }: ProductDetailContentPr
       <ProductSchema product={product} />
       <BreadcrumbListSchema
         items={[
-          { name: "Home", item: "https://gamestation.pk" },
-          { name: "Hardware Catalog", item: "https://gamestation.pk/products" },
-          { name: product.name, item: `https://gamestation.pk/products/${product.slug}` },
+          { name: "Home", item: "https://game-station-a5h2.vercel.app" },
+          { name: "Hardware Catalog", item: "https://game-station-a5h2.vercel.app/products" },
+          { name: product.name, item: `https://game-station-a5h2.vercel.app/products/${product.slug}` },
         ]}
       />
       {/* Breadcrumb */}
@@ -332,7 +332,7 @@ export default function ProductDetailContent({ product }: ProductDetailContentPr
                 <li className="flex items-start gap-2">
                   <span className="text-[var(--color-volt)] shrink-0">✓</span>
                   <span className="font-body text-sm text-[var(--color-obsidian)] opacity-85">
-                    <strong>Condition:</strong> {selectedCondition} - {selectedCondition === "Brand New" ? "Sealed in original packaging with manufacturer warranty" : selectedCondition === "Refurbished" ? "Professionally restored to factory specifications with new components where needed" : "Pre-owned but thoroughly tested and certified for full functionality"}
+                    <strong>Condition:</strong> {selectedCondition} - {selectedCondition === "Brand New" ? "Sealed in original packaging with 15-Day Checking Warranty" : selectedCondition === "Refurbished" ? "Professionally restored to factory specifications with new components where needed" : "Pre-owned but thoroughly tested and certified for full functionality"}
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -350,7 +350,7 @@ export default function ProductDetailContent({ product }: ProductDetailContentPr
                 <li className="flex items-start gap-2">
                   <span className="text-[var(--color-volt)] shrink-0">✓</span>
                   <span className="font-body text-sm text-[var(--color-obsidian)] opacity-85">
-                    <strong>Warranty:</strong> 7-day testing guarantee on all hardware for peace of mind
+                    <strong>Warranty:</strong> 15-Day Checking Warranty on all hardware for peace of mind
                   </span>
                 </li>
               </ul>

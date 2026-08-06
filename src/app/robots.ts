@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 
-const baseUrl = "https://gamestation.pk";
+const baseUrl = "https://game-station-a5h2.vercel.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {

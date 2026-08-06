@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: "What's the price of PS5 in Pakistan?",
-    a: "PS5 prices in Pakistan vary based on model (Standard vs Digital Edition) and condition (new vs certified pre-owned). Check our product catalog for current pricing starting from competitive market rates with warranty included.",
+    a: "PS5 prices in Pakistan vary based on model (Standard vs Digital Edition) and condition (new vs certified pre-owned). Check our product catalog for current pricing starting from competitive market rates with 15-Day Checking Warranty included.",
   },
   {
     q: "Do you sell refurbished gaming consoles?",
@@ -31,7 +31,7 @@ const FAQS = [
   },
   {
     q: "How do returns and hardware warranties work?",
-    a: "We provide a 7-day testing guarantee and warranty on all consoles and hardware. If your item experiences any technical malfunction, return it with the original packaging and intact warranty seals for a repair, replacement, or store credit.",
+    a: "We provide a 15-Day Checking Warranty on all consoles and hardware. If your item experiences any technical malfunction, return it with the original packaging and intact warranty seals for a repair, replacement, or store credit.",
   },
   {
     q: "How should I care for and maintain my console?",
@@ -39,7 +39,7 @@ const FAQS = [
   },
   {
     q: "Do you offer Xbox Series X in Pakistan?",
-    a: "Yes, Game Station stocks Xbox Series X and Series S consoles in Karachi. We offer both new and certified pre-owned units with full testing and warranty coverage.",
+    a: "Yes, Game Station stocks Xbox Series X and Series S consoles in Karachi. We offer both new and certified pre-owned units with full testing and 15-Day Checking Warranty coverage.",
   },
   {
     q: "Can I buy Nintendo Switch in Karachi?",
@@ -47,7 +47,7 @@ const FAQS = [
   },
   {
     q: "What payment methods do you accept?",
-    a: "We accept cash on delivery, bank transfers, and digital payment methods. All transactions are secure, and we provide proper receipts for warranty claims.",
+    a: "We accept cash on delivery, bank transfers, and digital payment methods. All transactions are secure, and we provide proper receipts for 15-Day Checking Warranty claims.",
   },
   {
     q: "Do you ship gaming consoles to other cities in Pakistan?",

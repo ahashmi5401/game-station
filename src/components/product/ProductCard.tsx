@@ -104,8 +104,8 @@ export default function ProductCard({
             </div>
           )}
 
-          {/* Alternate image on hover */}
-          {Array.isArray(product.images) && product.images[1] && (
+          {/* Alternate image on hover - removed for performance */}
+          {/* {Array.isArray(product.images) && product.images[1] && (
             <Image
               src={
                 typeof product.images[1] === "string"
@@ -117,7 +117,7 @@ export default function ProductCard({
               className="object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             />
-          )}
+          )} */}
 
           {/* Quick specs overlay on hover */}
           {product.specs && product.specs.length > 0 && (

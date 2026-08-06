@@ -18,7 +18,7 @@ const FOOTER_LINKS = {
     { label: "Gaming Audio", href: "/products?category=Controllers%20%26%20Audio" },
   ],
   Support: [
-    { label: "Console Warranty", href: "/faq" },
+    { label: "15-Day Checking Warranty", href: "/faq" },
     { label: "Hardware Testing", href: "/about" },
     { label: "Shipping & Returns", href: "/returns" },
     { label: "Contact Us", href: "/contact" },
@@ -71,7 +71,7 @@ export default function Footer() {
               <div className="flex items-center gap-2">
                 <span className="text-[var(--color-volt)] shrink-0">📞</span>
                 <span className="font-body text-xs text-[var(--color-slate)]">
-                  +92-300-0000000
+                  +92 336 2436704
                 </span>
               </div>
             </div>

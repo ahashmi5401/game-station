@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 import Product from "@/lib/models/Product";
 import mongoose from "mongoose";
 
-const baseUrl = "https://gamestation.pk";
+const baseUrl = "https://game-station-a5h2.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
