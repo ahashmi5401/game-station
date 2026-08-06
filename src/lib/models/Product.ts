@@ -11,6 +11,12 @@ export interface IProductColor {
   hex: string;
 }
 
+export interface IProductConditionPricing {
+  condition: "Brand New" | "Refurbished" | "Pre-Owned";
+  price: number;
+  stock: number;
+}
+
 export interface IProductVariants {
   editions?: string[];
   colors?: IProductColor[];
@@ -36,6 +42,7 @@ export interface IProduct extends Document {
   originalPrice?: number;
   condition: "Brand New" | "Refurbished" | "Pre-Owned";
   conditions: string[];
+  conditionPricing: IProductConditionPricing[];
   variants: IProductVariants;
   images: IProductImage[];
   description: string;
@@ -105,6 +112,27 @@ const ProductSchema = new Schema<IProduct>(
     },
     conditions: {
       type: [String],
+      default: [],
+    },
+    conditionPricing: {
+      type: [
+        {
+          condition: {
+            type: String,
+            enum: ["Brand New", "Refurbished", "Pre-Owned"],
+            required: true,
+          },
+          price: {
+            type: Number,
+            required: true,
+          },
+          stock: {
+            type: Number,
+            required: true,
+            default: 0,
+          },
+        },
+      ],
       default: [],
     },
     variants: {

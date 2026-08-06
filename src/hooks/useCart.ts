@@ -52,6 +52,8 @@ export const useCart = create<CartStore>()(
           // Use the stock value passed in the item if available, otherwise no limit
           const maxStock = newItem.stock !== undefined ? newItem.stock : Infinity;
           updated[existingIndex].quantity = Math.min(maxStock, currentQty + newItem.quantity);
+          // Also update the price to ensure it reflects the condition-specific price
+          updated[existingIndex].price = newItem.price;
           set({ items: updated, isOpen: true });
         } else {
           const id = `${newItem.productId}-${newItem.condition}-${newItem.edition || "std"}-${Date.now()}`;
@@ -68,8 +70,14 @@ export const useCart = create<CartStore>()(
           get().removeItem(id);
           return;
         }
+        const items = get().items;
+        const item = items.find((i) => i.id === id);
+        if (item && item.stock !== undefined) {
+          // Respect the stock limit for this specific condition
+          quantity = Math.min(item.stock, quantity);
+        }
         set({
-          items: get().items.map((i) => (i.id === id ? { ...i, quantity } : i)),
+          items: items.map((i) => (i.id === id ? { ...i, quantity } : i)),
         });
       },
 

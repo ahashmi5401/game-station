@@ -3,6 +3,7 @@ import mongoose, { Document, Model, Schema } from "mongoose";
 export interface IWishlist extends Document {
   userId: mongoose.Types.ObjectId;
   productId: mongoose.Types.ObjectId;
+  condition?: string;
   notifyOnRestock: boolean;
   notified: boolean;
   createdAt: Date;
@@ -21,6 +22,10 @@ const WishlistSchema = new Schema<IWishlist>(
       ref: "Product",
       required: [true, "productId is required"],
     },
+    condition: {
+      type: String,
+      enum: ["Brand New", "Refurbished", "Pre-Owned"],
+    },
     notifyOnRestock: {
       type: Boolean,
       default: true,
@@ -35,8 +40,8 @@ const WishlistSchema = new Schema<IWishlist>(
   }
 );
 
-// Compound unique index to prevent duplicate wishlisting
-WishlistSchema.index({ userId: 1, productId: 1 }, { unique: true });
+// Compound unique index to prevent duplicate wishlisting for same product + condition
+WishlistSchema.index({ userId: 1, productId: 1, condition: 1 }, { unique: true, sparse: true });
 
 const Wishlist: Model<IWishlist> =
   mongoose.models.Wishlist ||

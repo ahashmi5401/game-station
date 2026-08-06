@@ -26,7 +26,7 @@ interface WishlistContextType {
   wishlistCount: number;
   isLoading: boolean;
   isInWishlist: (productId: string) => boolean;
-  toggleWishlist: (productId: string, notifyOnRestock?: boolean) => Promise<boolean>;
+  toggleWishlist: (productId: string, notifyOnRestock?: boolean, condition?: string) => Promise<boolean>;
   removeFromWishlist: (productId: string) => Promise<void>;
   refreshWishlist: () => Promise<void>;
 }
@@ -92,7 +92,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     [wishlistProductIds]
   );
 
-  const toggleWishlist = async (productId: string, notifyOnRestock = true) => {
+  const toggleWishlist = async (productId: string, notifyOnRestock = true, condition?: string) => {
     if (status === "unauthenticated" || !session) {
       const currentPath = window.location.pathname + window.location.search;
       router.push(`/login?callbackUrl=${encodeURIComponent(currentPath)}`);
@@ -136,7 +136,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         const res = await fetch("/api/wishlist", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId, notifyOnRestock }),
+          body: JSON.stringify({ productId, notifyOnRestock, condition }),
         });
         if (!res.ok) throw new Error("Failed to add");
       }

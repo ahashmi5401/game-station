@@ -16,11 +16,14 @@ async function handleRestockNotifications(
   productId: string,
   oldStock: number,
   newStock: number,
-  updatedProduct: any
+  updatedProduct: any,
+  oldConditionPricing: any[] = [],
+  newConditionPricing: any[] = []
 ) {
   try {
     const productObjectId = new mongoose.Types.ObjectId(productId);
     
+    // Handle overall stock changes (backward compatibility)
     if (newStock <= 0) {
       await Wishlist.updateMany({ productId: productObjectId }, { $set: { notified: false } });
     } else if (oldStock <= 0 && newStock > 0) {
@@ -38,13 +41,24 @@ async function handleRestockNotifications(
         const user = entry.userId as any;
         if (user && user.email) {
           try {
+            // If wishlist entry has a specific condition, use that condition's price
+            let price = updatedProduct.price;
+            if (entry.condition && updatedProduct.conditionPricing) {
+              const conditionPricing = updatedProduct.conditionPricing.find(
+                (cp: any) => cp.condition === entry.condition
+              );
+              if (conditionPricing) {
+                price = conditionPricing.price;
+              }
+            }
+
             await sendBackInStockEmail({
               email: user.email,
               name: user.name || "Gamer",
               product: {
                 name: updatedProduct.name,
                 slug: updatedProduct.slug,
-                price: updatedProduct.price,
+                price: price,
                 image: updatedProduct.images?.[0]?.url || "",
               },
             });
@@ -61,6 +75,54 @@ async function handleRestockNotifications(
           { $set: { notified: true } }
         );
         console.log(`[BACK_IN_STOCK_NOTIFIED] Notified ${notifiedIds.length} user(s) for ${updatedProduct.name}`);
+      }
+    }
+
+    // Handle condition-specific stock changes
+    for (const newCp of newConditionPricing) {
+      const oldCp = oldConditionPricing.find((cp: any) => cp.condition === newCp.condition);
+      const oldCondStock = oldCp?.stock ?? 0;
+      const newCondStock = newCp.stock ?? 0;
+
+      if (oldCondStock <= 0 && newCondStock > 0) {
+        // This specific condition just came back in stock
+        const wishlistEntries = await Wishlist.find({
+          productId: productObjectId,
+          condition: newCp.condition,
+          notifyOnRestock: true,
+          notified: false,
+        }).populate("userId");
+
+        const notifiedIds: string[] = [];
+
+        for (const entry of wishlistEntries) {
+          const user = entry.userId as any;
+          if (user && user.email) {
+            try {
+              await sendBackInStockEmail({
+                email: user.email,
+                name: user.name || "Gamer",
+                product: {
+                  name: updatedProduct.name,
+                  slug: updatedProduct.slug,
+                  price: newCp.price,
+                  image: updatedProduct.images?.[0]?.url || "",
+                },
+              });
+              notifiedIds.push(entry._id.toString());
+            } catch (err) {
+              console.error(`[BACK_IN_STOCK_EMAIL_FAILED] for ${user.email}`, err);
+            }
+          }
+        }
+
+        if (notifiedIds.length > 0) {
+          await Wishlist.updateMany(
+            { _id: { $in: notifiedIds } },
+            { $set: { notified: true } }
+          );
+          console.log(`[BACK_IN_STOCK_NOTIFIED] Notified ${notifiedIds.length} user(s) for ${updatedProduct.name} (${newCp.condition})`);
+        }
       }
     }
   } catch (error) {
@@ -127,6 +189,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     }
 
     const oldStock = existingProduct.stock ?? 0;
+    const oldConditionPricing = existingProduct.conditionPricing || [];
 
     // Check for removed Cloudinary images and destroy them
     const oldImages = existingProduct.images || [];
@@ -169,6 +232,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
           originalPrice: body.originalPrice ? Number(body.originalPrice) : undefined,
           condition: body.condition,
           conditions: body.conditions || [body.condition],
+          conditionPricing: body.conditionPricing || [],
           variants: body.variants || {},
           images: body.images || [],
           description: body.description,
@@ -183,7 +247,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
 
     if (updatedProduct) {
       const newStock = updatedProduct.stock ?? 0;
-      await handleRestockNotifications(id, oldStock, newStock, updatedProduct);
+      const newConditionPricing = updatedProduct.conditionPricing || [];
+      await handleRestockNotifications(id, oldStock, newStock, updatedProduct, oldConditionPricing, newConditionPricing);
     }
 
     return NextResponse.json({ message: "Product updated successfully", product: updatedProduct });
@@ -224,6 +289,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
     }
 
     const oldStock = existingProduct.stock ?? 0;
+    const oldConditionPricing = existingProduct.conditionPricing || [];
 
     if (body.badge !== undefined) {
       body.badge = body.badge && typeof body.badge === "string" && body.badge.trim() !== "" ? body.badge : null;
@@ -241,15 +307,21 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       }
     }
 
+    const updateData: any = { ...body };
+    if (body.conditionPricing !== undefined) {
+      updateData.conditionPricing = body.conditionPricing;
+    }
+
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
-      { $set: body },
+      { $set: updateData },
       { new: true, runValidators: true }
     );
 
     if (updatedProduct) {
       const newStock = updatedProduct.stock ?? 0;
-      await handleRestockNotifications(id, oldStock, newStock, updatedProduct);
+      const newConditionPricing = updatedProduct.conditionPricing || [];
+      await handleRestockNotifications(id, oldStock, newStock, updatedProduct, oldConditionPricing, newConditionPricing);
     }
 
     return NextResponse.json({ message: "Product updated", product: updatedProduct });

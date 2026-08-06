@@ -62,9 +62,18 @@ export default function ProductDetailPage({ params }: PageProps) {
 
 function ProductDetailContent({ product }: { product: any }) {
   const [activeImage, setActiveImage] = useState(0);
-  const [selectedCondition, setSelectedCondition] = useState<string>(
-    product.condition || "Brand New"
-  );
+  
+  // Default to first condition with stock > 0, otherwise first condition
+  const defaultCondition = (() => {
+    if (product.conditionPricing && product.conditionPricing.length > 0) {
+      const firstInStock = product.conditionPricing.find((cp: any) => cp.stock > 0);
+      if (firstInStock) return firstInStock.condition;
+      return product.conditionPricing[0].condition;
+    }
+    return product.condition || "Brand New";
+  })();
+
+  const [selectedCondition, setSelectedCondition] = useState<string>(defaultCondition);
   const [selectedEdition, setSelectedEdition] = useState<string>(
     product.variants?.editions ? product.variants.editions[0] : "Standard"
   );
@@ -75,7 +84,12 @@ function ProductDetailContent({ product }: { product: any }) {
 
   const productId = product._id || product.id;
   const wishlisted = isInWishlist(productId);
-  const isOutOfStock = product.stock !== undefined ? product.stock <= 0 : !product.inStock;
+
+  // Get condition-specific price and stock, fall back to base values
+  const conditionPricing = product.conditionPricing?.find((cp: any) => cp.condition === selectedCondition);
+  const currentPrice = conditionPricing?.price ?? product.price;
+  const currentStock = conditionPricing?.stock ?? product.stock;
+  const isOutOfStock = currentStock <= 0;
 
   const imageUrls: string[] = Array.isArray(product.images) && product.images.length > 0
     ? product.images.map((img: any) => (typeof img === "string" ? img : img.url || "/game-station-logo.jpg"))
@@ -85,12 +99,12 @@ function ProductDetailContent({ product }: { product: any }) {
     addItem({
       productId: product._id || product.id,
       name: `${product.name} (${selectedCondition})`,
-      price: product.price,
+      price: currentPrice,
       image: imageUrls[0],
       condition: selectedCondition,
       edition: selectedEdition,
       quantity: qty,
-      stock: product.stock,
+      stock: currentStock,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -168,7 +182,7 @@ function ProductDetailContent({ product }: { product: any }) {
               </span>
               <span className="text-[var(--color-slate)]">•</span>
               <span className={`text-[10px] font-body font-bold tracking-widest uppercase ${isOutOfStock ? "text-red-600 font-extrabold" : "text-[var(--color-slate)]"}`}>
-                {isOutOfStock ? "Out of Stock" : (product.badge || "Verified Hardware")}
+                {isOutOfStock ? "Out of Stock" : (currentStock <= 5 ? "Low Stock" : (product.badge || "Verified Hardware"))}
               </span>
             </div>
 
@@ -178,7 +192,7 @@ function ProductDetailContent({ product }: { product: any }) {
 
             <div className="flex items-baseline gap-3 mt-4">
               <span className="font-body text-3xl font-bold text-[var(--color-obsidian)]">
-                {formatPKR(product.price)}
+                {formatPKR(currentPrice)}
               </span>
               {product.originalPrice && (
                 <span className="font-body text-base text-[var(--color-slate)] line-through">
@@ -191,25 +205,32 @@ function ProductDetailContent({ product }: { product: any }) {
           <div className="h-px bg-[var(--color-titanium)]/20" />
 
           {/* Condition Selector */}
-          {product.variants?.conditions && (
+          {(product.conditions?.length > 1 || product.conditionPricing?.length > 1) && (
             <div>
               <label className="text-xs font-body font-bold tracking-widest uppercase text-[var(--color-obsidian)] block mb-3">
                 Condition Selection
               </label>
               <div className="flex flex-wrap gap-2">
-                {product.variants.conditions.map((cond: string) => (
-                  <button
-                    key={cond}
-                    onClick={() => setSelectedCondition(cond)}
-                    className={`px-4 py-2 text-xs font-body font-bold uppercase border transition-all ${
-                      selectedCondition === cond
-                        ? "bg-[var(--color-obsidian)] text-white border-[var(--color-obsidian)]"
-                        : "bg-white text-[var(--color-obsidian)] border-[var(--color-titanium)]/40 hover:border-[var(--color-obsidian)]"
-                    }`}
-                  >
-                    {cond}
-                  </button>
-                ))}
+                {(product.conditions || product.conditionPricing?.map((cp: any) => cp.condition) || [product.condition]).map((cond: string) => {
+                  const cp = product.conditionPricing?.find((c: any) => c.condition === cond);
+                  const condStock = cp?.stock ?? product.stock;
+                  return (
+                    <button
+                      key={cond}
+                      onClick={() => setSelectedCondition(cond)}
+                      disabled={condStock === 0}
+                      className={`px-4 py-2 text-xs font-body font-bold uppercase border transition-all ${
+                        selectedCondition === cond
+                          ? "bg-[var(--color-obsidian)] text-white border-[var(--color-obsidian)]"
+                          : condStock === 0
+                          ? "bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed"
+                          : "bg-white text-[var(--color-obsidian)] border-[var(--color-titanium)]/40 hover:border-[var(--color-obsidian)]"
+                      }`}
+                    >
+                      {cond} {condStock === 0 ? "(Out of Stock)" : ""}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -255,8 +276,8 @@ function ProductDetailContent({ product }: { product: any }) {
                   {qty}
                 </span>
                 <button
-                  onClick={() => setQty(product.stock !== undefined ? Math.min(product.stock, qty + 1) : qty + 1)}
-                  disabled={product.stock !== undefined && qty >= product.stock}
+                  onClick={() => setQty(currentStock !== undefined ? Math.min(currentStock, qty + 1) : qty + 1)}
+                  disabled={currentStock !== undefined && qty >= currentStock}
                   className="px-3 py-1.5 text-sm hover:text-[var(--color-volt)] font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   +
@@ -270,7 +291,7 @@ function ProductDetailContent({ product }: { product: any }) {
             <div className="flex flex-col gap-3">
               <button
                 type="button"
-                onClick={() => toggleWishlist(productId, true)}
+                onClick={() => toggleWishlist(productId, true, selectedCondition)}
                 id="notify-restock-btn"
                 className={`w-full py-4 text-xs font-body font-bold tracking-[0.16em] uppercase transition-all duration-300 flex items-center justify-center gap-2 ${
                   wishlisted

@@ -15,6 +15,7 @@ interface ProductFormData {
   originalPrice: string;
   condition: string;
   conditions: string[];
+  conditionPricing: { condition: string; price: string; stock: string }[];
   editions: string;
   colors: string;
   images: IProductImage[];
@@ -36,6 +37,7 @@ interface ProductFormProps {
     originalPrice?: number;
     condition?: string;
     conditions?: string[];
+    conditionPricing?: { condition: string; price: number; stock: number }[];
     variants?: {
       editions?: string[];
       colors?: { name: string; hex: string }[];
@@ -64,6 +66,13 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
     originalPrice: initialData?.originalPrice ? String(initialData.originalPrice) : "",
     condition: initialData?.condition || "Brand New",
     conditions: initialData?.conditions || ["Brand New"],
+    conditionPricing: initialData?.conditionPricing
+      ? initialData.conditionPricing.map((cp) => ({
+          condition: cp.condition,
+          price: String(cp.price),
+          stock: String(cp.stock),
+        }))
+      : [],
     editions: initialData?.variants?.editions ? initialData.variants.editions.join(", ") : "",
     colors: initialData?.variants?.colors
       ? initialData.variants.colors.map((c) => `${c.name}:${c.hex}`).join(", ")
@@ -86,7 +95,32 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
       const updated = exists
         ? prev.conditions.filter((c) => c !== cond)
         : [...prev.conditions, cond];
-      return { ...prev, conditions: updated };
+      
+      // Add or remove condition pricing entry
+      const updatedPricing = exists
+        ? prev.conditionPricing.filter((cp) => cp.condition !== cond)
+        : [...prev.conditionPricing, { condition: cond, price: "", stock: "" }];
+      
+      return { ...prev, conditions: updated, conditionPricing: updatedPricing };
+    });
+  }
+
+  function handleConditionPricingChange(cond: string, field: "price" | "stock", value: string) {
+    setForm((prev) => {
+      const existingIndex = prev.conditionPricing.findIndex((cp) => cp.condition === cond);
+      
+      if (existingIndex >= 0) {
+        // Update existing entry
+        const updated = [...prev.conditionPricing];
+        updated[existingIndex] = { ...updated[existingIndex], [field]: value };
+        return { ...prev, conditionPricing: updated };
+      } else {
+        // Add new entry
+        return {
+          ...prev,
+          conditionPricing: [...prev.conditionPricing, { condition: cond, [field]: value, price: "", stock: "" }],
+        };
+      }
     });
   }
 
@@ -131,6 +165,13 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
         originalPrice: form.originalPrice ? Number(form.originalPrice) : undefined,
         condition: form.condition,
         conditions: form.conditions.length > 0 ? form.conditions : [form.condition],
+        conditionPricing: form.conditionPricing
+          .filter((cp) => cp.price && cp.stock)
+          .map((cp) => ({
+            condition: cp.condition,
+            price: Number(cp.price),
+            stock: Number(cp.stock),
+          })),
         variants: {
           editions: editionsList,
           colors: colorsList,
@@ -359,6 +400,50 @@ export default function ProductForm({ initialData, isEditing = false }: ProductF
             })}
           </div>
         </div>
+
+        {/* Condition-specific Pricing and Stock */}
+        {form.conditions.length > 1 && (
+          <div className="flex flex-col gap-4 md:col-span-2 bg-[var(--color-platinum)] p-4 border border-[var(--color-titanium)]/20">
+            <label className="text-xs font-body font-bold uppercase tracking-wider text-[var(--color-obsidian)]">
+              Condition-specific Price & Stock
+            </label>
+            {form.conditions.map((cond) => {
+              const pricing = form.conditionPricing.find((cp) => cp.condition === cond);
+              return (
+                <div key={cond} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-body font-bold text-[var(--color-slate)]">
+                      {cond} — Price
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={pricing?.price ?? ""}
+                      onChange={(e) => handleConditionPricingChange(cond, "price", e.target.value)}
+                      placeholder="Price for this condition"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-titanium)]/30 text-xs font-body text-[var(--color-obsidian)] outline-none focus:border-[var(--color-obsidian)]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-body font-bold text-[var(--color-slate)]">
+                      {cond} — Stock
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={pricing?.stock ?? ""}
+                      onChange={(e) => handleConditionPricingChange(cond, "stock", e.target.value)}
+                      placeholder="Stock for this condition"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-titanium)]/30 text-xs font-body text-[var(--color-obsidian)] outline-none focus:border-[var(--color-obsidian)]"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Featured Toggle */}
         <div className="flex items-center gap-3 md:col-span-2 py-2">

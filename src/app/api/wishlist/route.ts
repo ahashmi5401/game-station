@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { productId, notifyOnRestock } = body;
+    const { productId, notifyOnRestock, condition } = body;
 
     if (!productId) {
       return NextResponse.json({ error: "Product ID is required" }, { status: 400 });
@@ -79,12 +79,19 @@ export async function POST(req: NextRequest) {
       productObjectId = productId;
     }
 
+    // Build query with condition if provided
+    const query: any = { userId: session.user.id, productId: productObjectId };
+    if (condition) {
+      query.condition = condition;
+    }
+
     // Try to find/update with ObjectId first (new schema)
     let item = await Wishlist.findOneAndUpdate(
-      { userId: session.user.id, productId: productObjectId },
+      query,
       {
         $set: {
           notifyOnRestock: notifyOnRestock !== undefined ? Boolean(notifyOnRestock) : true,
+          ...(condition && { condition }),
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -92,11 +99,16 @@ export async function POST(req: NextRequest) {
     
     // If upsert created a new document with ObjectId but DB has strings, try with string
     if (!item) {
+      const stringQuery: any = { userId: session.user.id, productId: productId as any };
+      if (condition) {
+        stringQuery.condition = condition;
+      }
       item = await Wishlist.findOneAndUpdate(
-        { userId: session.user.id, productId: productId as any },
+        stringQuery,
         {
           $set: {
             notifyOnRestock: notifyOnRestock !== undefined ? Boolean(notifyOnRestock) : true,
+            ...(condition && { condition }),
           },
         },
         { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -119,11 +131,13 @@ export async function DELETE(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     let productId = searchParams.get("productId");
+    let condition = searchParams.get("condition");
 
     if (!productId) {
       try {
         const body = await req.json();
         productId = body.productId;
+        condition = body.condition;
       } catch {
         // body might be empty if sent as query param
       }
@@ -146,12 +160,22 @@ export async function DELETE(req: NextRequest) {
       productObjectId = productId;
     }
 
+    // Build query with condition if provided
+    const query: any = { userId: session.user.id, productId: productObjectId };
+    if (condition) {
+      query.condition = condition;
+    }
+
     // Try to delete with ObjectId first (new schema)
-    let deleted = await Wishlist.deleteOne({ userId: session.user.id, productId: productObjectId });
+    let deleted = await Wishlist.deleteOne(query);
     
     // If no documents deleted, try with string (old schema for backward compatibility)
     if (deleted.deletedCount === 0) {
-      deleted = await Wishlist.deleteOne({ userId: session.user.id, productId: productId as any });
+      const stringQuery: any = { userId: session.user.id, productId: productId as any };
+      if (condition) {
+        stringQuery.condition = condition;
+      }
+      deleted = await Wishlist.deleteOne(stringQuery);
     }
 
     return NextResponse.json({ message: "Removed from wishlist" }, { status: 200 });
