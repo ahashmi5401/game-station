@@ -51,8 +51,30 @@ export default function Footer() {
               </span>
             </Link>
             <p className="font-body text-sm text-[var(--color-slate)] leading-relaxed max-w-[280px]">
-              Next-gen hardware, sealed physical game titles, and 100% certified pre-owned retro consoles .
+              Next-gen hardware, sealed physical game titles, and 100% certified pre-owned retro consoles.
             </p>
+            
+            {/* Contact Information */}
+            <div className="mt-4 space-y-2">
+              <div className="flex items-start gap-2">
+                <span className="text-[var(--color-volt)] shrink-0">📍</span>
+                <span className="font-body text-xs text-[var(--color-slate)] leading-relaxed">
+                  Plot A 1956, Gulzar-e-Hijri Block 1/1, Metrovil Colony, Karachi, 75330
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[var(--color-volt)] shrink-0">🕐</span>
+                <span className="font-body text-xs text-[var(--color-slate)]">
+                  Daily: 15:00 - 23:00
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[var(--color-volt)] shrink-0">📞</span>
+                <span className="font-body text-xs text-[var(--color-slate)]">
+                  +92-300-0000000
+                </span>
+              </div>
+            </div>
             {/* Newsletter */}
             <form
               onSubmit={(e) => e.preventDefault()}

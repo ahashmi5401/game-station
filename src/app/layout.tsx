@@ -22,22 +22,53 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | GAME STATION",
-    default: "GAME STATION — Consoles, Games & Hardware",
+    template: "%s | Game Station",
+    default: "Buy PS5, Xbox & Nintendo Switch in Karachi | Game Station",
   },
   description:
-    "Game Station is your destination for next-gen consoles, physical game titles, controllers, and certified pre-owned retro hardware.",
-  keywords: ["gaming", "consoles", "ps5", "xbox", "nintendo switch", "retro games", "controllers", "game station"],
+    "Buy PS5, Xbox Series X, Nintendo Switch and gaming consoles in Karachi, Pakistan. Game Station offers certified pre-owned hardware, physical games, controllers with nationwide shipping.",
+  keywords: ["buy PS5 Karachi", "gaming console Pakistan", "PS5 price Pakistan", "Xbox Karachi", "Nintendo Switch Pakistan", "retro games Karachi", "gaming store near me", "Game Station"],
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
     apple: "/icon.svg",
   },
   openGraph: {
-    title: "GAME STATION — Consoles, Games & Hardware",
+    title: "Buy PS5, Xbox & Nintendo Switch in Karachi | Game Station",
     description:
-      "Next-gen hardware, sealed game titles, and restored retro classics. Tested and certified.",
+      "Buy PS5, Xbox Series X, Nintendo Switch and gaming consoles in Karachi, Pakistan. Certified pre-owned hardware, physical games, controllers with nationwide shipping.",
     type: "website",
+    url: "https://gamestation.pk",
+    siteName: "Game Station",
+    images: [
+      {
+        url: "/game-station-logo.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Game Station - Gaming Consoles Pakistan",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Buy PS5, Xbox & Nintendo Switch in Karachi | Game Station",
+    description:
+      "Buy PS5, Xbox Series X, Nintendo Switch and gaming consoles in Karachi, Pakistan. Certified pre-owned hardware, physical games, controllers with nationwide shipping.",
+    images: ["/game-station-logo.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
   },
 };
 

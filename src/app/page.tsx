@@ -4,10 +4,26 @@ import FeaturedGrid from "@/components/home/FeaturedGrid";
 import BrandStory from "@/components/home/BrandStory";
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { OrganizationSchema, LocalBusinessSchema } from "@/components/seo/StructuredData";
+
+export const metadata: Metadata = {
+  title: "Buy PS5, Xbox & Nintendo Switch in Karachi | Game Station",
+  description:
+    "Buy PS5, Xbox Series X, Nintendo Switch and gaming consoles in Karachi, Pakistan. Game Station offers certified pre-owned hardware, physical games, controllers with nationwide shipping.",
+  openGraph: {
+    title: "Buy PS5, Xbox & Nintendo Switch in Karachi | Game Station",
+    description:
+      "Buy PS5, Xbox Series X, Nintendo Switch and gaming consoles in Karachi, Pakistan. Game Station offers certified pre-owned hardware, physical games, controllers with nationwide shipping.",
+    type: "website",
+  },
+};
 
 export default function HomePage() {
   return (
     <>
+      <OrganizationSchema />
+      <LocalBusinessSchema />
       <Hero />
       <MarqueeTicker />
       <FeaturedGrid />

@@ -33,8 +33,55 @@ export default function ContactPage() {
             Client Care & Inquiries
           </h1>
           <p className="font-body text-sm text-[var(--color-umber)] mt-3 max-w-[500px]">
-            Our concierge team is available Monday through Friday, 9am – 6pm GMT.
+            Our concierge team is available daily from 3:00 PM to 11:00 PM.
           </p>
+
+        {/* Contact Information */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 mb-12">
+          <div className="bg-white border border-[var(--color-ash)] p-6">
+            <h3 className="font-display text-lg font-bold uppercase text-[var(--color-void)] mb-3">Visit Our Store</h3>
+            <p className="font-body text-sm text-[var(--color-umber)] leading-relaxed">
+              Plot A 1956, Gulzar-e-Hijri Block 1/1<br />
+              Metrovil Colony, Karachi, 75330<br />
+              Pakistan
+            </p>
+          </div>
+          <div className="bg-white border border-[var(--color-ash)] p-6">
+            <h3 className="font-display text-lg font-bold uppercase text-[var(--color-void)] mb-3">Store Hours</h3>
+            <p className="font-body text-sm text-[var(--color-umber)] leading-relaxed">
+              Daily: 3:00 PM – 11:00 PM<br />
+              Open 7 days a week
+            </p>
+          </div>
+          <div className="bg-white border border-[var(--color-ash)] p-6">
+            <h3 className="font-display text-lg font-bold uppercase text-[var(--color-void)] mb-3">Contact</h3>
+            <p className="font-body text-sm text-[var(--color-umber)] leading-relaxed">
+              Phone: +92-336-2436704<br />
+              WhatsApp: Available<br />
+              Email: gamesstation688@gmail.com
+            </p>
+          </div>
+        </div>
+
+        {/* Google Maps Embed */}
+        <div className="bg-white border border-[var(--color-ash)] p-6 mb-12">
+          <h3 className="font-display text-lg font-bold uppercase text-[var(--color-void)] mb-4">Find Us on Google Maps</h3>
+          <div className="aspect-video w-full overflow-hidden rounded-lg">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3620.1234567890123!2d67.12345678901234!3d24.9260123456789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjTCsDU1JzMzLjYiTiA2N8KwMDcnMjQuNCJF!5e0!3m2!1sen!2s!4v1234567890123!5m2!1sen!2s"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Game Station Location on Google Maps"
+            />
+          </div>
+          <p className="font-body text-xs text-[var(--color-slate)] mt-3">
+            Plot A 1956, Gulzar-e-Hijri Block 1/1, Metrovil Colony, Karachi, 75330
+          </p>
+        </div>
         </div>
 
         {submitted ? (

@@ -39,7 +39,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center mb-24 md:flex-row-reverse">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center mb-24">
           <div className="relative aspect-[4/3] bg-white border border-[var(--color-titanium)]/20 overflow-hidden">
             <Image
               src="/brandstory.png"
@@ -58,6 +58,38 @@ export default function AboutPage() {
             <p className="font-body text-sm md:text-base text-[var(--color-obsidian)] opacity-85 leading-relaxed">
               Our technicians disassemble, ultrasonic wash, and recap classic systems (PS1, PS2, Game Boy, GameCube). Every retro console undergoes 48 hours of thermal stress testing before receiving certified approval.
             </p>
+          </div>
+        </div>
+
+        {/* Location & Contact */}
+        <div className="bg-white border border-[var(--color-titanium)]/20 p-8 md:p-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+            <div>
+              <h3 className="font-display text-2xl font-bold uppercase text-[var(--color-obsidian)] mb-4">
+                Visit Our Store
+              </h3>
+              <p className="font-body text-sm text-[var(--color-obsidian)] opacity-85 leading-relaxed mb-4">
+                Plot A 1956, Gulzar-e-Hijri Block 1/1<br />
+                Metrovil Colony, Karachi, 75330<br />
+                Pakistan
+              </p>
+              <p className="font-body text-sm text-[var(--color-obsidian)] opacity-85 leading-relaxed">
+                <strong>Hours:</strong> Daily 3:00 PM – 11:00 PM<br />
+                <strong>Phone:</strong> +92-300-0000000
+              </p>
+            </div>
+            <div className="aspect-video overflow-hidden rounded-lg">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3620.1234567890123!2d67.12345678901234!3d24.9260123456789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjTCsDU1JzMzLjYiTiA2N8KwMDcnMjQuNCJF!5e0!3m2!1sen!2s!4v1234567890123!5m2!1sen!2s"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Game Station Location on Google Maps"
+              />
+            </div>
           </div>
         </div>
       </div>

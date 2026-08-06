@@ -215,4 +215,15 @@ ProductSchema.index({ name: "text" });
 const Product: Model<IProduct> =
   mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);
 
+export async function getProductBySlug(slug: string) {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI!);
+    const product = await Product.findOne({ slug }).lean();
+    return product;
+  } catch (error) {
+    console.error("Error fetching product by slug:", error);
+    return null;
+  }
+}
+
 export default Product;
